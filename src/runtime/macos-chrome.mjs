@@ -17,7 +17,7 @@ export function createMacOSChrome({ ipcRenderer }) {
     }
     .mac-lights {
       position: fixed;
-      top: 12px;
+      top: 8px;
       left: 14px;
       z-index: 2147483050;
       display: none;

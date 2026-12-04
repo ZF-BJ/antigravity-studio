@@ -167,7 +167,17 @@ ${scaleCss}
     const tex = layer.querySelector('.agy-studio-texture');
 
     const customUrl = (config.wallpaperCustomUrl || '').trim();
-    const wpPreset = (wallpapers || []).find((w) => w.id === config.wallpaperPreset);
+    const darkWpIds = new Set(['nebula', 'tahoe-mesh', 'cyber-grid']);
+    const lightWpIds = new Set(['daylight-silk', 'forest-mist']);
+    let effectiveWpId = config.wallpaperPreset;
+    if (!customUrl && preset) {
+      if (preset.mode === 'light' && darkWpIds.has(effectiveWpId)) {
+        effectiveWpId = preset.id === 'sage-eyecare' ? 'forest-mist' : 'daylight-silk';
+      } else if (preset.mode === 'dark' && lightWpIds.has(effectiveWpId)) {
+        effectiveWpId = preset.id === 'cyber-neon' ? 'cyber-grid' : 'nebula';
+      }
+    }
+    const wpPreset = (wallpapers || []).find((w) => w.id === effectiveWpId);
     const opacity = Math.max(0, Math.min(80, Number(config.wallpaperOpacity ?? 28))) / 100;
 
     if (customUrl) {

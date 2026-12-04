@@ -20,6 +20,7 @@ export const DICT_CORE = {
   'Active': '进行中',
   'Completed': '已完成',
   'Projects': '项目',
+  'Files': '文件',
   'Workspaces': '工作区',
   'Workspace': '工作区',
   'Add project': '添加项目',

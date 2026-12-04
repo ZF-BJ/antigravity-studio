@@ -64,13 +64,10 @@
   pointer-events: none !important;
 }
 
-:root[data-agy-studio-macos="true"] .agy-titlebar,
+/* Shift only the top 30px title-menu-bar right to clear the top-left Red/Yellow/Green traffic lights.
+   NEVER add padding-top to [data-testid="conversation-list-sidebar"] > :first-child (TanStack virtual list)! */
 :root[data-agy-studio-macos="true"] [data-testid="title-menu-bar"] {
-  padding-left: 78px !important;
-}
-
-:root[data-agy-studio-macos="true"] [data-testid="conversation-list-sidebar"] > :first-child {
-  padding-top: 34px !important;
+  padding-left: 76px !important;
 }
 
 :root[data-agy-studio-macos="true"] .agy-shortcut-keycap,
@@ -105,25 +102,37 @@ body[data-has-browser-hole="true"] .agy-studio-backdrop-layer {
 }
 
 :root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
-  body:not([data-has-browser-hole="true"]) .agy-shell,
+  body:not([data-has-browser-hole="true"]) .agy-shell {
+  background-color: color-mix(in srgb, var(--shell) 82%, transparent) !important;
+}
+
 :root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
   body:not([data-has-browser-hole="true"]) .agy-inset-shell,
 :root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
-  body:not([data-has-browser-hole="true"]) .agy-sheet {
+  body:not([data-has-browser-hole="true"]) .agy-sheet,
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) [data-main-content-header],
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) [data-side-panel-strip],
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) [data-testid="conversation-list-sidebar"] {
   background-color: transparent !important;
 }
 
-/* Translucent surfaces over pre-blurred wallpaper/aurora — NO backdrop-filter on ancestors! */
+/* Translucent surfaces over pre-blurred wallpaper/aurora — works identically in BOTH Knowledge Work & Software Engineering layouts! */
 :root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
-  body:not([data-has-browser-hole="true"]) .agy-sheet[data-sheet-inset] [data-main-content-body],
+  body:not([data-has-browser-hole="true"]) .agy-sheet [data-main-content-body],
 :root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
-  body:not([data-has-browser-hole="true"]) .agy-inset-shell [data-side-panel-body] {
-  background-color: color-mix(in srgb, var(--background) 84%, transparent) !important;
+  body:not([data-has-browser-hole="true"]) .agy-inset-shell [data-side-panel-body],
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) .agy-sheet [data-side-panel-body] {
+  background-color: color-mix(in srgb, var(--background) 88%, transparent) !important;
 }
 
-:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
-  body:not([data-has-browser-hole="true"]) [data-testid="conversation-list-sidebar"] {
-  background-color: color-mix(in srgb, var(--sidebar) 80%, transparent) !important;
+/* Even without wallpaper/aurora backdrop, ensure Software Engineering split tab strip matches --shell/--sidebar seamlessly */
+:root[data-agy-studio-active="true"] body:not([data-has-browser-hole="true"]) [data-main-content-header],
+:root[data-agy-studio-active="true"] body:not([data-has-browser-hole="true"]) [data-side-panel-strip] {
+  background-color: transparent !important;
 }
 
 .agy-studio-wallpaper-img {

@@ -1047,8 +1047,19 @@ export function createStudioPanel({
           updateConfig({ themeId: 'original', macOSMode: false });
           showToast('已切回原版默认外观与 Windows 窗口栏');
         } else {
-          updateConfig({ themeId: id });
           const found = presets.find((p) => p.id === id);
+          const curCfg = getConfig();
+          const patch = { themeId: id };
+          if (found && !curCfg.wallpaperCustomUrl && curCfg.wallpaperPreset !== 'none') {
+            const darkWps = ['nebula', 'tahoe-mesh', 'cyber-grid'];
+            const lightWps = ['daylight-silk', 'forest-mist'];
+            if (found.mode === 'light' && darkWps.includes(curCfg.wallpaperPreset)) {
+              patch.wallpaperPreset = id === 'sage-eyecare' ? 'forest-mist' : 'daylight-silk';
+            } else if (found.mode === 'dark' && lightWps.includes(curCfg.wallpaperPreset)) {
+              patch.wallpaperPreset = id === 'cyber-neon' ? 'cyber-grid' : 'nebula';
+            }
+          }
+          updateConfig(patch);
           showToast(found ? `已应用主题：${found.name}` : '已更新主题');
         }
       });

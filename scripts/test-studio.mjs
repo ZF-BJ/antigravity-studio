@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { buildPreloadSnippet, MARKER_START } from './build-bundle.mjs';
 import { readFileFromAsar, patchAsar } from './asar.mjs';
@@ -99,6 +100,12 @@ assert.equal(i18n.translateText('+ Add secret'), '+ 添加密钥');
 assert.equal(i18n.translateText('Environment variables'), '环境变量');
 assert.equal(i18n.translateText('+ Add variable'), '+ 添加变量');
 assert.equal(i18n.translateText('Browser actuation rules'), '浏览器操控规则');
+assert.equal(i18n.translateText('Files'), '文件');
+const rawBaseCss = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/themes/base-polish.css'), 'utf8');
+assert.ok(
+  !/\[data-testid="conversation-list-sidebar"\]\s*>\s*:first-child\s*\{[^}]*padding-top/i.test(rawBaseCss),
+  'Must never add padding-top to virtualized conversation-list-sidebar > :first-child!'
+);
 assert.equal(i18n.translateText('Change...'), '更改...');
 assert.equal(i18n.translateText('  Settings  '), '  设置  ');
 assert.equal(i18n.translateText('3 agents running'), '3 个智能体运行中');

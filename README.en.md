@@ -4,7 +4,7 @@
 
 **Architectural UI Overhaul · Simulated macOS Traffic Lights on Windows · Full Localization Suite for Google Antigravity 2.0**
 
-[![Version](https://img.shields.io/badge/version-2.9.0-6366f1?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.9.1-6366f1?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-f59e0b?style=flat-square)](#)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-22c55e?style=flat-square)](https://nodejs.org/)
