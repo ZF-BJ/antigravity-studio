@@ -1,0 +1,30 @@
+name: Antigravity Studio CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    name: Build & Self-Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build zero-dependency preload bundle
+        run: node scripts/build-bundle.mjs
+
+      - name: Run automated self-test suite
+        run: node scripts/test-studio.mjs

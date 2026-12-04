@@ -1,0 +1,484 @@
+/* ==========================================================================
+   Antigravity Studio v2.4 — Structural Visual Overhaul + Simulated macOS CSS
+   ZERO backdrop-filter on host DOM containers (prevents Chromium containing-block
+   traps on Radix position:fixed submenus like Model Selector -> View Usage!).
+   Frosted wallpaper blur is applied directly to .agy-studio-wallpaper-img.
+   Strictly preserves [data-has-browser-hole="true"] transparency!
+   ========================================================================== */
+
+@keyframes agyStudioAuroraDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(26px, -16px, 0) scale(1.06); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes agyStudioFadeSlideUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 1. Root Tokens & Typography ===== */
+:root[data-agy-studio-active="true"] {
+  --agy-studio-radius: 18px;
+  --agy-studio-blur: 24px;
+  --agy-studio-accent-2: #38bdf8;
+  --agy-studio-top-glow: none;
+  --agy-studio-composer-gradient: linear-gradient(125deg, var(--primary), var(--agy-studio-accent-2));
+  --agy-studio-composer-glow: none;
+  --agy-studio-user-bubble-bg: transparent;
+  --agy-studio-user-bubble-border: var(--border);
+  --agy-studio-code-bg: var(--muted);
+  --card-radius: var(--agy-studio-radius) !important;
+  --nux-radius-md: max(10px, calc(var(--agy-studio-radius) - 4px)) !important;
+  --nux-radius-lg: var(--agy-studio-radius) !important;
+  --nux-composer-radius: calc(var(--agy-studio-radius) + 2px) !important;
+  --nux-composer-frame-radius: calc(var(--agy-studio-radius) + 6px) !important;
+}
+
+:root[data-agy-studio-active="true"] body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-custom-font="true"],
+:root[data-agy-studio-active="true"][data-agy-studio-custom-font="true"] body {
+  font-family: var(--agy-studio-font-sans) !important;
+  --font-sans: var(--agy-studio-font-sans) !important;
+  --default-font-family: var(--agy-studio-font-sans) !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-custom-font="true"] code,
+:root[data-agy-studio-active="true"][data-agy-studio-custom-font="true"] pre,
+:root[data-agy-studio-active="true"][data-agy-studio-custom-font="true"] kbd,
+:root[data-agy-studio-active="true"][data-agy-studio-custom-font="true"] samp {
+  font-family: var(--agy-studio-font-mono) !important;
+  --font-mono: var(--agy-studio-font-mono) !important;
+  --editor-font-family: var(--agy-studio-font-mono) !important;
+}
+
+/* ===== 2. Simulated macOS Mode (Windows Native Chrome Replacement) ===== */
+:root[data-agy-studio-macos="true"] [data-testid="custom-window-controls"],
+:root[data-agy-studio-macos="true"] [data-window-controls] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+:root[data-agy-studio-macos="true"] .agy-titlebar,
+:root[data-agy-studio-macos="true"] [data-testid="title-menu-bar"] {
+  padding-left: 78px !important;
+}
+
+:root[data-agy-studio-macos="true"] [data-testid="conversation-list-sidebar"] > :first-child {
+  padding-top: 34px !important;
+}
+
+:root[data-agy-studio-macos="true"] .agy-shortcut-keycap,
+:root[data-agy-studio-macos="true"] .agy-row-shortcut-badge,
+:root[data-agy-studio-macos="true"] kbd {
+  border-radius: 6px !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 1.5px 0 rgba(0, 0, 0, 0.28) !important;
+  font-weight: 500 !important;
+}
+
+/* ===== 3. Backdrop Atmosphere & Pre-Blurred Frosted Wallpaper ===== */
+.agy-studio-backdrop-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--shell);
+  transition: opacity 280ms ease;
+}
+
+/* NEVER paint over built-in browser holes! */
+body[data-has-browser-hole="true"] .agy-studio-backdrop-layer {
+  display: none !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) #root {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) .agy-shell,
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) .agy-inset-shell,
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) .agy-sheet {
+  background-color: transparent !important;
+}
+
+/* Translucent surfaces over pre-blurred wallpaper/aurora — NO backdrop-filter on ancestors! */
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) .agy-sheet[data-sheet-inset] [data-main-content-body],
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) .agy-inset-shell [data-side-panel-body] {
+  background-color: color-mix(in srgb, var(--background) 84%, transparent) !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
+  body:not([data-has-browser-hole="true"]) [data-testid="conversation-list-sidebar"] {
+  background-color: color-mix(in srgb, var(--sidebar) 80%, transparent) !important;
+}
+
+.agy-studio-wallpaper-img {
+  position: absolute;
+  inset: -28px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(var(--agy-studio-blur, 20px)) saturate(1.25);
+  transition: opacity 320ms ease, filter 240ms ease;
+}
+
+.agy-studio-aurora-blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(84px);
+  animation: agyStudioAuroraDrift 14s ease-in-out infinite;
+}
+.agy-studio-aurora-blob.blob-1 {
+  width: 560px;
+  height: 320px;
+  top: -110px;
+  left: 20%;
+}
+.agy-studio-aurora-blob.blob-2 {
+  width: 460px;
+  height: 300px;
+  bottom: -100px;
+  right: 10%;
+  animation-delay: -6s;
+}
+
+.agy-studio-texture {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+}
+.agy-studio-texture.dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 16%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.agy-studio-texture.grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--primary) 13%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--primary) 13%, transparent) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-aurora="true"]
+  body:not([data-has-browser-hole="true"])
+  .agy-sheet[data-sheet-inset] [data-main-content-body]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: var(--agy-studio-top-glow);
+}
+
+/* ===== 4. Seamless Natural Glass Islands (Zero Harsh Split Lines!) ===== */
+:root[data-agy-studio-active="true"][data-agy-studio-islands="true"]
+  .agy-sheet[data-sheet-inset] [data-main-content-body],
+:root[data-agy-studio-active="true"][data-agy-studio-islands="true"]
+  .agy-inset-shell [data-side-panel-body] {
+  border-radius: var(--agy-studio-radius) !important;
+  border: none !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 6px 24px -12px rgba(0, 0, 0, 0.10) !important;
+  transition: border-radius 220ms ease, box-shadow 220ms ease !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-islands="true"].dark
+  .agy-sheet[data-sheet-inset] [data-main-content-body],
+:root[data-agy-studio-active="true"][data-agy-studio-islands="true"].dark
+  .agy-inset-shell [data-side-panel-body] {
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 8%, transparent),
+    0 14px 36px -16px rgba(0, 0, 0, 0.48) !important;
+}
+
+:root[data-agy-studio-active="true"] [data-testid="pane-titlebar-toolbar"],
+:root[data-agy-studio-active="true"] .agy-titlebar {
+  background-color: transparent !important;
+  border-bottom-color: transparent !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-islands="true"]
+  [data-testid="conversation-list-sidebar"] {
+  border-right: none !important;
+}
+
+/* Cyber HUD sharp tech geometry */
+:root[data-agy-studio-active="true"][data-agy-studio-arch="cyber"] {
+  --card-radius: 7px !important;
+  --nux-composer-radius: 9px !important;
+  --nux-composer-frame-radius: 11px !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-arch="cyber"]
+  .agy-sheet[data-sheet-inset] [data-main-content-body] {
+  border-radius: 8px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(0, 229, 255, 0.25),
+    0 0 0 1px rgba(0, 229, 255, 0.24),
+    0 16px 40px -14px rgba(0, 0, 0, 0.72) !important;
+}
+
+/* Popovers, Menus, Dialogs & Command Palette — NO backdrop-filter so position:fixed submenus NEVER clip! */
+:root[data-agy-studio-active="true"] body[data-agy-theme] .surface-glass,
+:root[data-agy-studio-active="true"] body[data-agy-theme] .agy-fastpick.surface-glass,
+:root[data-agy-studio-active="true"] body[data-agy-theme] .quick-input-widget.surface-glass,
+:root[data-agy-studio-active="true"] .agy-dialog,
+:root[data-agy-studio-active="true"] .agy-overlay,
+:root[data-agy-studio-active="true"] .agy-toast {
+  background-color: var(--card) !important;
+  border-color: var(--glass-border) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 18px 44px -14px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* ===== 5. Translucent Luminous Composer & Radiant Send Button (No backdrop-filter trap!) ===== */
+:root[data-agy-studio-active="true"] body[data-agy-theme] .surface-composer {
+  border-radius: calc(var(--agy-studio-radius) + 4px) !important;
+  background-color: color-mix(in srgb, var(--onyx-frame) 72%, transparent) !important;
+  transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background 220ms ease !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-glow-composer="true"]
+  body[data-agy-theme] .surface-composer {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 12%, color-mix(in srgb, var(--onyx-frame) 68%, transparent)),
+    color-mix(in srgb, var(--agy-studio-accent-2) 8%, color-mix(in srgb, var(--onyx-frame) 68%, transparent))
+  ) !important;
+  border: 1.5px solid color-mix(in srgb, var(--primary) 40%, var(--glass-border)) !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--agy-studio-composer-glow) !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-glow-composer="true"]
+  body[data-agy-theme] .surface-composer:focus-within {
+  border-color: color-mix(in srgb, var(--primary) 70%, var(--glass-border)) !important;
+  box-shadow:
+    0 0 0 2.5px color-mix(in srgb, var(--primary) 24%, transparent),
+    inset 0 1px 0 var(--glass-highlight),
+    var(--agy-studio-composer-glow) !important;
+}
+
+:root[data-agy-studio-active="true"] body[data-agy-theme] .surface-composer > .surface-composer-card {
+  border-radius: calc(var(--agy-studio-radius) + 1px) !important;
+  background-color: color-mix(in srgb, var(--onyx-raised) 86%, transparent) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-glow-composer="true"] .agy-send-button {
+  background-image: linear-gradient(135deg, var(--primary), var(--agy-studio-accent-2)) !important;
+  color: var(--primary-foreground) !important;
+  border: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px -4px color-mix(in srgb, var(--primary) 62%, transparent) !important;
+  transition: transform 150ms ease, box-shadow 180ms ease, filter 150ms ease !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-glow-composer="true"] .agy-send-button:hover {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.08);
+}
+
+/* ===== 6. Sidebar Glowing Active Indicator & Micro-glide ===== */
+:root[data-agy-studio-active="true"] body[data-agy-theme] .agy-sidebar-row {
+  position: relative !important;
+  border-radius: max(9px, calc(var(--agy-studio-radius) - 7px)) !important;
+  transition: background-color 150ms ease, transform 150ms ease, padding-left 160ms ease !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-indicator="true"]
+  body[data-agy-theme] .agy-sidebar-row:hover {
+  transform: translateX(2px);
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-indicator="true"]
+  body[data-agy-theme] .agy-sidebar-row[data-selected="true"] {
+  background-color: var(--onyx-selected) !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 1px var(--glass-border) !important;
+  padding-left: 14px !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-indicator="true"]
+  body[data-agy-theme] .agy-sidebar-row[data-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 10px var(--primary);
+  pointer-events: none;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-compact="true"]
+  [data-testid="conversation-list-sidebar"] .agy-sidebar-row {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  min-height: 28px !important;
+}
+
+/* ===== 7. Clean Single-Layer Translucent User Message Card (Zero Double-Stacking!) ===== */
+:root[data-agy-studio-active="true"][data-agy-studio-bubbles="true"] .agy-user-bubble-frame {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-bubbles="true"] [data-testid="user-message-bubble"],
+:root[data-agy-studio-active="true"][data-agy-studio-bubbles="true"] .agy-user-bubble:not(:has([data-testid="user-message-bubble"])) {
+  background: color-mix(in srgb, var(--card) 72%, color-mix(in srgb, var(--primary) 7%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--card-border)) !important;
+  border-radius: max(12px, calc(var(--agy-studio-radius) - 2px)) !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 4px 16px -8px rgba(0, 0, 0, 0.10) !important;
+  animation: agyStudioFadeSlideUp 220ms ease;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-bubbles="true"] [data-testid="user-message-bubble"] .agy-user-bubble,
+:root[data-agy-studio-active="true"][data-agy-studio-bubbles="true"] [data-testid="user-message-bubble"] .agy-user-bubble-tinted {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+:root[data-agy-studio-active="true"] .agy-card,
+:root[data-agy-studio-active="true"] .agy-callout,
+:root[data-agy-studio-active="true"] .agy-tip-card,
+:root[data-agy-studio-active="true"] [data-testid="artifact-card"],
+:root[data-agy-studio-active="true"] [data-testid="bubble-artifact-card"] {
+  border-radius: max(10px, calc(var(--agy-studio-radius) - 3px)) !important;
+  border-color: var(--card-border) !important;
+  background-color: var(--card) !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 8px 22px -10px rgba(0, 0, 0, 0.20) !important;
+  transition: border-color 160ms ease, box-shadow 180ms ease, transform 160ms ease !important;
+}
+
+:root[data-agy-studio-active="true"] [data-testid="artifact-card"]:hover,
+:root[data-agy-studio-active="true"] [data-testid="bubble-artifact-card"]:hover {
+  border-color: var(--primary) !important;
+  transform: translateY(-1px);
+}
+
+:root[data-agy-studio-active="true"] .agy-aux-tab {
+  border-radius: 9px !important;
+  transition: background-color 140ms ease, color 140ms ease !important;
+}
+
+/* ===== 8. Code Block Three-Dot Window Header ===== */
+:root[data-agy-studio-active="true"] pre {
+  position: relative;
+  border-radius: max(10px, calc(var(--agy-studio-radius) - 4px)) !important;
+  border: 1px solid var(--card-border) !important;
+  background-color: var(--agy-studio-code-bg) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-mac-code="true"] pre {
+  padding-top: 34px !important;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-mac-code="true"] pre::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  border-bottom: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  pointer-events: none;
+}
+
+:root[data-agy-studio-active="true"][data-agy-studio-mac-code="true"] pre::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  width: 8.5px;
+  height: 8.5px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 15px 0 0 #febc2e, 30px 0 0 #28c840;
+  pointer-events: none;
+}
+
+:root[data-agy-studio-active="true"] :not(pre) > code {
+  color: var(--code-foreground);
+  border-radius: 5px;
+  padding: 0.1em 0.35em;
+  background: color-mix(in srgb, var(--primary) 10%, var(--muted));
+}
+
+:root[data-agy-studio-active="true"] .agy-md-table table,
+:root[data-agy-studio-active="true"] table {
+  border-radius: 10px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* ===== 9. Ultra-clean Floating Scrollbars ===== */
+:root[data-agy-studio-active="true"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+:root[data-agy-studio-active="true"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:root[data-agy-studio-active="true"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-foreground) 26%, transparent);
+  border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+
+:root[data-agy-studio-active="true"] ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--primary) 60%, var(--muted-foreground));
+}
+
+:root[data-agy-studio-active="true"] ::selection {
+  background-color: color-mix(in srgb, var(--primary) 30%, transparent) !important;
+}
+
+:root[data-agy-studio-active="true"] [data-split-sash]:hover {
+  background-color: var(--sash-glow) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-agy-studio-active="true"] *,
+  .agy-studio-aurora-blob {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

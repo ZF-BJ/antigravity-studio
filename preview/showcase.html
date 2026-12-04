@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Antigravity Studio v2.0 — Live Interactive Theme, macOS Mode &amp; Localization Preview</title>
+    <style>
+      :root {
+        --background: #131313;
+        --body-background: #0d0d0d;
+        --foreground: #e2e2e2;
+        --primary: #007acc;
+        --primary-foreground: #ffffff;
+        --cta: #007acc;
+        --cta-foreground: #ffffff;
+        --secondary: #222222;
+        --secondary-foreground: #d4d4d4;
+        --muted: #1b1b1b;
+        --muted-foreground: #8f8f8f;
+        --placeholder: #6f6f6f;
+        --sidebar: #161616;
+        --sidebar-secondary: #222222;
+        --sidebar-muted: #191919;
+        --shell: #101010;
+        --shell-canvas: #101010;
+        --card: #191919;
+        --card-border: rgba(255, 255, 255, 0.08);
+        --border: rgba(255, 255, 255, 0.08);
+        --glass: rgba(25, 25, 25, 0.85);
+        --glass-border: rgba(255, 255, 255, 0.10);
+        --glass-highlight: rgba(255, 255, 255, 0.06);
+        --onyx-frame: #111114;
+        --onyx-raised: #1a1a1f;
+        --onyx-selected: #24242b;
+        --code-foreground: #d7ba7d;
+        --success: #7aae66;
+        --warning: #e8975f;
+        --error: #de5555;
+        --card-radius: 14px;
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: var(--shell);
+        color: var(--foreground);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        overflow: hidden;
+      }
+
+      .agy-shell {
+        display: grid;
+        grid-template-columns: 268px 1fr 310px;
+        height: 100vh;
+        background: var(--shell);
+        padding: 10px;
+        gap: 10px;
+      }
+
+      @media (max-width: 1024px) {
+        .agy-shell { grid-template-columns: 230px 1fr; }
+        .aux-pane { display: none !important; }
+      }
+
+      /* Left Sidebar */
+      .sidebar {
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: var(--card-radius);
+        display: flex;
+        flex-direction: column;
+        padding: 14px 12px;
+        gap: 14px;
+        overflow-y: auto;
+      }
+      .brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 6px;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .brand-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--primary);
+        box-shadow: 0 0 12px var(--primary);
+      }
+      .new-btn {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 11px;
+        border: 1px solid var(--card-border);
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        text-align: center;
+      }
+      .search-box {
+        width: 100%;
+        padding: 8px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--muted);
+        color: var(--foreground);
+        font-size: 12.5px;
+        outline: none;
+      }
+      .nav-group-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted-foreground);
+        padding: 4px 8px 2px;
+      }
+      .agy-sidebar-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 13px;
+        color: var(--secondary-foreground);
+        cursor: pointer;
+      }
+      .agy-sidebar-row:hover {
+        background: var(--sidebar-secondary);
+      }
+      .agy-sidebar-row[data-selected="true"] {
+        background: var(--onyx-selected);
+        color: var(--foreground);
+        font-weight: 500;
+      }
+      .badge-mini {
+        font-size: 10.5px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--secondary);
+        color: var(--muted-foreground);
+      }
+
+      /* Main Sheet */
+      .agy-sheet {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+      }
+      [data-main-content-body] {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--background);
+        border-radius: var(--card-radius);
+        border: 1px solid var(--card-border);
+        overflow: hidden;
+      }
+      .top-bar {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .top-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .top-bar-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .pill {
+        font-size: 11.5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        border: 1px solid var(--border);
+      }
+      .chat-stream {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        max-width: 820px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      [data-testid="user-message-bubble"] {
+        align-self: flex-end;
+        max-width: 78%;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: var(--secondary);
+        border: 1px solid var(--border);
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+      .agent-msg {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 13.5px;
+        line-height: 1.7;
+      }
+      .thought-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: var(--muted);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted-foreground);
+      }
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--success);
+      }
+      [data-testid="artifact-card"] {
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--card-border);
+        background: var(--card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .artifact-meta {
+        font-size: 12px;
+        color: var(--muted-foreground);
+        margin-top: 3px;
+      }
+      pre {
+        margin: 0;
+        padding: 14px 16px;
+        background: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        overflow-x: auto;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--code-foreground);
+      }
+
+      /* Composer */
+      .composer-wrap {
+        position: relative;
+        z-index: 1;
+        padding: 12px 24px 20px;
+        max-width: 820px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .surface-composer {
+        padding: 5px;
+        border-radius: 18px;
+        background: var(--onyx-frame);
+        border: 1px solid var(--border);
+      }
+      .surface-composer-card {
+        padding: 12px 14px 10px;
+        border-radius: 14px;
+        background: var(--onyx-raised);
+        border: 1px solid var(--card-border);
+      }
+      .composer-input {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: var(--foreground);
+        font-size: 13.5px;
+        outline: none;
+        resize: none;
+        min-height: 36px;
+      }
+      .composer-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+      }
+      .composer-chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .mini-btn {
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--muted);
+        color: var(--muted-foreground);
+        font-size: 11.5px;
+        cursor: pointer;
+      }
+      .send-btn {
+        padding: 6px 14px;
+        border-radius: 9px;
+        border: none;
+        background: var(--cta);
+        color: var(--cta-foreground);
+        font-weight: 600;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      .win-caption-demo {
+        position: fixed;
+        top: 6px;
+        right: 12px;
+        z-index: 9000;
+        display: flex;
+        gap: 4px;
+      }
+      .win-caption-demo button {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--foreground);
+        cursor: pointer;
+      }
+
+      /* Right Auxiliary Pane */
+      .aux-pane {
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: var(--card-radius);
+        display: flex;
+        flex-direction: column;
+        padding: 14px;
+        gap: 12px;
+        overflow-y: auto;
+      }
+      .aux-tabs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .aux-tab {
+        padding: 5px 9px;
+        border-radius: 8px;
+        font-size: 12px;
+        background: var(--muted);
+        color: var(--muted-foreground);
+        border: 1px solid var(--border);
+      }
+      .aux-tab.active {
+        background: var(--onyx-selected);
+        color: var(--foreground);
+        border-color: var(--primary);
+      }
+      .aux-card {
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--card-border);
+        background: var(--card);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 12.5px;
+      }
+      .aux-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .ok-text { color: var(--success); font-weight: 600; font-size: 11.5px; }
+      .warn-text { color: var(--warning); font-weight: 600; font-size: 11.5px; }
+    </style>
+  </head>
+  <body data-agy-theme="true" class="dark">
+    <div class="win-caption-demo" data-testid="custom-window-controls" data-window-controls="">
+      <button type="button" title="Minimize">─</button>
+      <button type="button" title="Maximize">☐</button>
+      <button type="button" title="Close">✕</button>
+    </div>
+    <div class="agy-shell agy-inset-shell">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" data-testid="conversation-list-sidebar">
+        <div class="brand-row">
+          <div class="brand">
+            <span class="brand-dot"></span>
+            <span>Antigravity</span>
+          </div>
+          <span class="badge-mini">v2.38</span>
+        </div>
+
+        <button class="new-btn" type="button">New Conversation</button>
+        <input class="search-box" type="text" placeholder="Search conversations..." />
+
+        <div>
+          <div class="nav-group-title">Workspace</div>
+          <div class="agy-sidebar-row" data-selected="true">
+            <span>Conversations</span>
+            <span class="badge-mini">3 active</span>
+          </div>
+          <div class="agy-sidebar-row">
+            <span>Projects</span>
+            <span class="badge-mini">4</span>
+          </div>
+          <div class="agy-sidebar-row">
+            <span>Scheduled Tasks</span>
+          </div>
+          <div class="agy-sidebar-row">
+            <span>Customizations</span>
+          </div>
+          <div class="agy-sidebar-row">
+            <span>Marketplace</span>
+          </div>
+          <div class="agy-sidebar-row">
+            <span>Settings</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="nav-group-title">Today</div>
+          <div class="agy-sidebar-row" data-selected="true">
+            <span>Build new features</span>
+            <span class="badge-mini">2m ago</span>
+          </div>
+          <div class="agy-sidebar-row">
+            <span>Debug and fix</span>
+            <span class="badge-mini">1h ago</span>
+          </div>
+          <div class="agy-sidebar-row">
+            <span>Terminal Sandbox</span>
+            <span class="badge-mini">Yesterday</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Chat Canvas -->
+      <main class="agy-sheet" data-sheet-inset="true">
+        <div data-main-content-body="true">
+          <header class="top-bar" data-testid="pane-titlebar-toolbar">
+            <div class="top-bar-left">
+              <span class="top-bar-title">Antigravity Studio Showcase</span>
+              <span class="pill">2 agents running</span>
+              <span class="pill">5 files changed</span>
+            </div>
+            <div class="top-bar-left">
+              <button class="mini-btn" type="button" title="Copy Content">Share</button>
+              <button class="mini-btn" type="button" title="Settings" onclick="window.AntigravityStudio && window.AntigravityStudio.open()">
+                Appearance
+              </button>
+            </div>
+          </header>
+
+          <section class="chat-stream">
+            <div data-testid="user-message-bubble">
+              <div data-testid="user-message-content">
+                帮我把 Antigravity 2.0 做一套高颜值多主题美化 + 全界面深度中文汉化，并支持快捷键随时切换中英文和主题！
+              </div>
+            </div>
+
+            <div class="agent-msg">
+              <div class="thought-chip">
+                <span class="status-dot"></span>
+                <span>Thought for 4.2s</span>
+                <span>·</span>
+                <span>Step 4 of 6</span>
+              </div>
+
+              <div>
+                点击右下角 <strong>「美化 · 汉化」</strong> 悬浮胶囊，或按 <code>Ctrl+Shift+T</code> 打开控制台，实时体验 6 套深浅主题、强调色、圆角、毛玻璃与 <code>Ctrl+Shift+L</code> 一键中英切换！
+              </div>
+
+              <div data-testid="artifact-card">
+                <div>
+                  <div style="font-weight: 600;">Artifacts · Theme System Ready</div>
+                  <div class="artifact-meta">Updated 3m ago · Zero external dependencies</div>
+                </div>
+                <button class="mini-btn" type="button">Details</button>
+              </div>
+
+              <pre><code>// Code blocks are strictly isolated from translation!
+const studio = window.AntigravityStudio;
+studio.setTheme('aurora-obsidian');
+studio.setLanguage('zh-CN'); // Instant toggle without reload</code></pre>
+            </div>
+          </section>
+
+          <div class="composer-wrap">
+            <div class="surface-composer">
+              <div class="surface-composer-card">
+                <textarea class="composer-input" placeholder="Ask anything..."></textarea>
+                <div class="composer-footer">
+                  <div class="composer-chips">
+                    <button class="mini-btn" type="button">Add context</button>
+                    <button class="mini-btn" type="button">/ for commands</button>
+                    <button class="mini-btn" type="button">@ to mention</button>
+                    <button class="mini-btn" type="button">Context usage</button>
+                  </div>
+                  <button class="send-btn agy-send-button" type="button">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Auxiliary Pane -->
+      <aside class="aux-pane">
+        <div class="aux-tabs">
+          <span class="aux-tab active">Files Changed</span>
+          <span class="aux-tab">Subagents</span>
+          <span class="aux-tab">Terminals</span>
+          <span class="aux-tab">Background Tasks</span>
+        </div>
+
+        <div class="aux-card">
+          <div class="aux-row">
+            <strong>Agent Edits</strong>
+            <span class="ok-text">Completed</span>
+          </div>
+          <div class="aux-row">
+            <span data-testid="file-title-name">src/themes/presets.mjs</span>
+            <span class="ok-text">Added</span>
+          </div>
+          <div class="aux-row">
+            <span data-testid="file-title-name">src/runtime/i18n-engine.mjs</span>
+            <span class="ok-text">Added</span>
+          </div>
+          <div class="aux-row">
+            <span data-testid="file-title-name">cli.mjs</span>
+            <span class="warn-text">Modified</span>
+          </div>
+        </div>
+
+        <div class="aux-card">
+          <div class="aux-row">
+            <strong>Permissions</strong>
+            <span class="badge-mini">Proceed in Sandbox</span>
+          </div>
+          <div class="aux-row">
+            <span>Enable terminal sandbox</span>
+            <span class="ok-text">Enabled</span>
+          </div>
+          <div class="aux-row">
+            <span>Enable notifications for agent</span>
+            <span class="ok-text">Enabled</span>
+          </div>
+          <div class="aux-row">
+            <span>Automatic check for updates</span>
+            <span class="ok-text">Enabled</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Load the actual built Antigravity Studio runtime bundle -->
+    <script src="../dist/studio-preload.js"></script>
+  </body>
+</html>

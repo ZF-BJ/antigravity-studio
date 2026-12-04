@@ -1,0 +1,43 @@
+{
+  "name": "antigravity-studio",
+  "version": "2.9.0",
+  "description": "Antigravity 2.0 深度视觉重构 + 模拟苹果 macOS 模式 + 全界面中文汉化开源套件（零依赖 · 8套深浅护眼主题 · 自定义磨砂壁纸 · GitHub 一键在线更新）",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZF-BJ/antigravity-studio.git"
+  },
+  "homepage": "https://github.com/ZF-BJ/antigravity-studio",
+  "bugs": {
+    "url": "https://github.com/ZF-BJ/antigravity-studio/issues"
+  },
+  "bin": {
+    "antigravity-studio": "./cli.mjs"
+  },
+  "scripts": {
+    "build": "node scripts/build-bundle.mjs",
+    "test": "node scripts/test-studio.mjs",
+    "install-patch": "node cli.mjs install",
+    "check-update": "node cli.mjs check-update",
+    "update": "node cli.mjs update",
+    "ensure": "node cli.mjs ensure --launch",
+    "restore": "node cli.mjs restore",
+    "status": "node cli.mjs status",
+    "preview": "node cli.mjs preview"
+  },
+  "keywords": [
+    "antigravity",
+    "theme",
+    "beautify",
+    "macos",
+    "chinese",
+    "i18n",
+    "localization",
+    "electron",
+    "ui"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
