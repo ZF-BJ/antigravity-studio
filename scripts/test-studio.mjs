@@ -60,6 +60,10 @@ for (const preset of THEME_PRESETS) {
     assert.ok(preset.tokens[tok], `Theme ${preset.id} missing token ${tok}`);
   }
   assert.ok(preset.ambient && preset.ambient.composerGradient, `Theme ${preset.id} missing ambient craft tokens`);
+  assert.ok(preset.defaultWallpaper, `Theme ${preset.id} must define a 1-to-1 defaultWallpaper`);
+  const matchedWp = WALLPAPER_PRESETS.find((w) => w.id === preset.defaultWallpaper);
+  assert.ok(matchedWp && matchedWp.css, `Theme ${preset.id} defaultWallpaper ${preset.defaultWallpaper} missing in WALLPAPER_PRESETS`);
+  assert.equal(matchedWp.mode, preset.mode, `Theme ${preset.id} wallpaper mode must match theme mode`);
 }
 assert.ok(WALLPAPER_PRESETS.length >= 5, 'Should define wallpaper presets');
 console.log(`  [PASS] All ${THEME_PRESETS.length} v2 architectural themes & ${WALLPAPER_PRESETS.length} wallpapers validated`);

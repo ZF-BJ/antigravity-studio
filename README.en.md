@@ -4,7 +4,7 @@
 
 **Architectural UI Overhaul · Simulated macOS Traffic Lights on Windows · Full Localization Suite for Google Antigravity 2.0**
 
-[![Version](https://img.shields.io/badge/version-2.9.1-6366f1?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.9.2-6366f1?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-f59e0b?style=flat-square)](#)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-22c55e?style=flat-square)](https://nodejs.org/)
@@ -57,7 +57,7 @@ Engineered around Antigravity 2.0's semantic tokens — avoiding Chromium `backd
 </p>
 
 ### 3. 🖼️ Frosted Wallpapers & Shareable JSON Presets
-- Includes **6 built-in procedural wallpapers**, plus support for custom **Image URLs** or **Local Image Uploads** (compressed & persisted across restarts) with live opacity & blur sliders.
+- Includes **8 tone-on-tone ultra-smooth companion wallpapers** (1-to-1 matched to every theme for buttery-smooth surface transitions), plus support for custom **Image URLs** or **Local Image Uploads** with live opacity & blur sliders.
 - **1-Click Export & Import JSON**: Share your exact theme, accent, radius, and wallpaper setup with the community.
 
 ### 4. 🔄 GitHub Remote Update Checker + Version-Safe Backup

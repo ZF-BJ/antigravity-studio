@@ -1051,16 +1051,10 @@ export function createStudioPanel({
           const curCfg = getConfig();
           const patch = { themeId: id };
           if (found && !curCfg.wallpaperCustomUrl && curCfg.wallpaperPreset !== 'none') {
-            const darkWps = ['nebula', 'tahoe-mesh', 'cyber-grid'];
-            const lightWps = ['daylight-silk', 'forest-mist'];
-            if (found.mode === 'light' && darkWps.includes(curCfg.wallpaperPreset)) {
-              patch.wallpaperPreset = id === 'sage-eyecare' ? 'forest-mist' : 'daylight-silk';
-            } else if (found.mode === 'dark' && lightWps.includes(curCfg.wallpaperPreset)) {
-              patch.wallpaperPreset = id === 'cyber-neon' ? 'cyber-grid' : 'nebula';
-            }
+            patch.wallpaperPreset = 'auto';
           }
           updateConfig(patch);
-          showToast(found ? `已应用主题：${found.name}` : '已更新主题');
+          showToast(found ? `已应用主题：${found.name}（已同步同色柔光壁纸）` : '已更新主题');
         }
       });
     });

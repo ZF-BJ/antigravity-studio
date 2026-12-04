@@ -103,7 +103,7 @@ body[data-has-browser-hole="true"] .agy-studio-backdrop-layer {
 
 :root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
   body:not([data-has-browser-hole="true"]) .agy-shell {
-  background-color: color-mix(in srgb, var(--shell) 82%, transparent) !important;
+  background-color: color-mix(in srgb, var(--shell) 86%, transparent) !important;
 }
 
 :root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
@@ -126,7 +126,7 @@ body[data-has-browser-hole="true"] .agy-studio-backdrop-layer {
   body:not([data-has-browser-hole="true"]) .agy-inset-shell [data-side-panel-body],
 :root[data-agy-studio-active="true"][data-agy-studio-has-backdrop="true"]
   body:not([data-has-browser-hole="true"]) .agy-sheet [data-side-panel-body] {
-  background-color: color-mix(in srgb, var(--background) 88%, transparent) !important;
+  background-color: color-mix(in srgb, var(--background) 90%, transparent) !important;
 }
 
 /* Even without wallpaper/aurora backdrop, ensure Software Engineering split tab strip matches --shell/--sidebar seamlessly */
@@ -137,19 +137,19 @@ body[data-has-browser-hole="true"] .agy-studio-backdrop-layer {
 
 .agy-studio-wallpaper-img {
   position: absolute;
-  inset: -28px;
+  inset: -36px;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  filter: blur(var(--agy-studio-blur, 20px)) saturate(1.25);
-  transition: opacity 320ms ease, filter 240ms ease;
+  filter: blur(var(--agy-studio-blur, 24px)) saturate(1.06);
+  transition: opacity 360ms ease, filter 280ms ease, background-image 320ms ease;
 }
 
 .agy-studio-aurora-blob {
   position: absolute;
   border-radius: 999px;
-  filter: blur(84px);
-  animation: agyStudioAuroraDrift 14s ease-in-out infinite;
+  filter: blur(128px);
+  animation: agyStudioAuroraDrift 16s ease-in-out infinite;
 }
 .agy-studio-aurora-blob.blob-1 {
   width: 560px;
@@ -200,9 +200,10 @@ body[data-has-browser-hole="true"] .agy-studio-backdrop-layer {
   border-radius: var(--agy-studio-radius) !important;
   border: none !important;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent),
-    0 6px 24px -12px rgba(0, 0, 0, 0.10) !important;
-  transition: border-radius 220ms ease, box-shadow 220ms ease !important;
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 4.2%, transparent),
+    0 8px 26px -16px color-mix(in srgb, var(--foreground) 8%, transparent) !important;
+  transition: border-radius 220ms ease, box-shadow 220ms ease, background-color 240ms ease !important;
 }
 
 :root[data-agy-studio-active="true"][data-agy-studio-islands="true"].dark

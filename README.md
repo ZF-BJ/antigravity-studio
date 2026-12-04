@@ -4,7 +4,7 @@
 
 **Google Antigravity 2.0 深度视觉重构 · Windows 模拟苹果 macOS 模式 · 全界面中文汉化开源套件**
 
-[![Version](https://img.shields.io/badge/version-2.9.1-6366f1?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.9.2-6366f1?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-f59e0b?style=flat-square)](#)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-22c55e?style=flat-square)](https://nodejs.org/)
@@ -53,7 +53,7 @@
 </p>
 
 ### 3. 🖼️ 自定义磨砂壁纸 & 配置方案一键导入/导出
-- 内置 **6 套流体氛围壁纸**，同时支持粘贴网络图片 URL 或 **上传本地任意壁纸图片**（自动压缩持久化存储，可实时调节壁纸可见度与模糊度）。
+- 内置 **8 套与各款主题一对一同色系定制的平滑柔光壁纸**（切换主题时默认自动跟随切换为同色系壁纸，零色差丝滑过渡），同时支持粘贴网络图片 URL 或 **上传本地任意壁纸图片**。
 - 支持 **一键复制配置 JSON / 粘贴导入配置**，方便与社区好友分享你的专属配色与壁纸方案。
 
 ### 4. 🌐 全界面深度中文汉化 + 漏翻英文雷达

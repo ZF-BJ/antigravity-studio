@@ -61,10 +61,38 @@ export function createThemeEngine({ presets, wallpapers, accents, fontStacks, ba
     return luminance > 0.62 ? '#090D16' : '#FFFFFF';
   }
 
+  function resolveEffectiveWallpaper(config, preset) {
+    if (!config || config.themeId === 'original') return null;
+    const rawId = config.wallpaperPreset || 'auto';
+    if (rawId === 'none') return null;
+    const activePreset = preset || presets.find((p) => p.id === config.themeId) || presets[0];
+    const fallbackId = (activePreset && activePreset.defaultWallpaper) || 'nebula';
+
+    if (rawId === 'auto') {
+      return (wallpapers || []).find((w) => w.id === fallbackId) || null;
+    }
+
+    const chosen = (wallpapers || []).find((w) => w.id === rawId);
+    if (!chosen || !chosen.css) {
+      return (wallpapers || []).find((w) => w.id === fallbackId) || null;
+    }
+
+    // If a dark wallpaper was left over on a light theme (or vice versa), or legacy default 'nebula' on another theme, pair smoothly
+    if (
+      activePreset &&
+      ((chosen.mode && chosen.mode !== activePreset.mode) ||
+        (rawId === 'nebula' && activePreset.id !== 'aurora-obsidian'))
+    ) {
+      return (wallpapers || []).find((w) => w.id === fallbackId) || chosen;
+    }
+    return chosen;
+  }
+
   function hasActiveBackdrop(config) {
     if (!config || config.themeId === 'original') return false;
     const customUrl = (config.wallpaperCustomUrl || '').trim();
-    const wpPreset = (wallpapers || []).find((w) => w.id === config.wallpaperPreset);
+    const preset = presets.find((p) => p.id === config.themeId) || presets[0];
+    const wpPreset = resolveEffectiveWallpaper(config, preset);
     const wpOn = Boolean(customUrl || (wpPreset && wpPreset.css)) && Number(config.wallpaperOpacity ?? 28) > 0;
     return Boolean(config.auroraBackdrop) || wpOn;
   }
@@ -167,17 +195,7 @@ ${scaleCss}
     const tex = layer.querySelector('.agy-studio-texture');
 
     const customUrl = (config.wallpaperCustomUrl || '').trim();
-    const darkWpIds = new Set(['nebula', 'tahoe-mesh', 'cyber-grid']);
-    const lightWpIds = new Set(['daylight-silk', 'forest-mist']);
-    let effectiveWpId = config.wallpaperPreset;
-    if (!customUrl && preset) {
-      if (preset.mode === 'light' && darkWpIds.has(effectiveWpId)) {
-        effectiveWpId = preset.id === 'sage-eyecare' ? 'forest-mist' : 'daylight-silk';
-      } else if (preset.mode === 'dark' && lightWpIds.has(effectiveWpId)) {
-        effectiveWpId = preset.id === 'cyber-neon' ? 'cyber-grid' : 'nebula';
-      }
-    }
-    const wpPreset = (wallpapers || []).find((w) => w.id === effectiveWpId);
+    const wpPreset = resolveEffectiveWallpaper(config, preset);
     const opacity = Math.max(0, Math.min(80, Number(config.wallpaperOpacity ?? 28))) / 100;
 
     if (customUrl) {
