@@ -32,11 +32,12 @@ import {
   checkRemoteUpdate,
   downloadStudioUpdate,
 } from './scripts/updater.mjs';
+import { createConsoleCornerQr } from './scripts/console-qr.mjs';
 import { THEME_PRESETS } from './src/themes/presets.mjs';
 import { WINDOW_CHROME_PATCHES, NATIVE_FILE_PATCHES } from './src/i18n/native-patches.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const STUDIO_VERSION = '2.9.2';
+export const STUDIO_VERSION = '2.9.3';
 export const STUDIO_BACKUP_NAME = 'app.asar.studio-orig.bak';
 export const STUDIO_META_NAME = 'app.asar.studio-meta.json';
 
@@ -508,6 +509,7 @@ function openBrowserPreview() {
  */
 async function cmdMenu(flags) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const cornerQr = createConsoleCornerQr();
   let customPath = flags.path || null;
   const repoSlug = resolveRepoSlug(__dirname, flags.repo);
 
@@ -587,12 +589,17 @@ async function cmdMenu(flags) {
     ${C.cyan}[0]${C.reset} ✖  退出控制台
 `);
 
+      cornerQr.setVisible(true);
       const choice = (await rl.question(`  ${C.cyan}❯ 请输入选项 [0-7]: ${C.reset}`)).trim().toLowerCase();
 
       if (choice === '0' || choice === 'q' || choice === 'exit') {
+        cornerQr.dispose();
         console.log(`\n  ${C.dim}已退出 Antigravity Studio 控制台。${C.reset}\n`);
         break;
       }
+
+      // Hide the corner QR immediately when entering any action screen so only the Home Menu shows it!
+      cornerQr.setVisible(false);
 
       switch (choice) {
         case '1': {
@@ -751,6 +758,7 @@ async function cmdMenu(flags) {
       }
     }
   } finally {
+    cornerQr.dispose();
     rl.close();
   }
 }

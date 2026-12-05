@@ -36,6 +36,7 @@ import {
   parsePaxExtendedHeader,
   extractTarBuffer,
 } from '../scripts/updater.mjs';
+import { QR_IMAGE_PATH, PS_CORNER_QR_SCRIPT } from '../scripts/console-qr.mjs';
 
 console.log('Running Antigravity Studio v2.0 self-tests...\n');
 
@@ -298,5 +299,8 @@ try {
 } finally {
   fs.rmSync(tarSandbox, { recursive: true, force: true });
 }
+
+assert.ok(fs.existsSync(QR_IMAGE_PATH), 'Sponsor QR image must exist');
+assert.ok(PS_CORNER_QR_SCRIPT.includes('NoActivateForm') && PS_CORNER_QR_SCRIPT.includes('HIDE'), 'Console corner QR must support non-activating home-only visibility');
 
 console.log('\nAll Antigravity Studio v2.9 tests passed!');
