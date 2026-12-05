@@ -4,7 +4,7 @@
 
 **Google Antigravity 2.0 深度视觉重构 · Windows 模拟苹果 macOS 模式 · 全界面中文汉化开源套件**
 
-[![Version](https://img.shields.io/badge/version-3.0.0-6366f1?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.1-6366f1?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-f59e0b?style=flat-square)](#)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-22c55e?style=flat-square)](https://nodejs.org/)
@@ -72,11 +72,11 @@
 
 > **前置要求**：本机已安装 [Node.js](https://nodejs.org/) (`>= 18.0.0`)。无需执行 `npm install`！
 
-### 方式一：打开一体化暗黑桌面总控台（推荐）
+### 方式一：打开「青瓷护眼」一体化桌面总控台（推荐）
 
-告别黑底命令行框！所有功能（**一键安装、英文美化模式、检测 GitHub 更新与升级、官方更新自动自愈、主题查看、浏览器预览、一键无损还原**）均已集成在**原生 DirectX 硬件加速的暗黑桌面总控台窗口**中：
+告别黑底命令行框！所有功能（**一键安装、英文美化模式、检测 GitHub 更新与升级、官方更新自动自愈、主题查看、浏览器预览、一键无损还原**）均已集成在**原生 DirectX 硬件加速的「青瓷护眼」清新桌面总控台窗口**中：
 
-- **Windows 用户**：双击打开 **`Antigravity-Studio控制台.bat`**，直接弹出高颜值暗黑桌面工具箱窗口，鼠标一点即可执行全部操作！
+- **Windows 用户**：双击打开 **`Antigravity-Studio控制台.bat`**，直接弹出高颜值豆沙青绿护眼桌面窗口，鼠标一点即可执行全部操作！
 - **macOS / Linux 用户**：双击 **`Antigravity-Studio.command`**（或终端运行 `node cli.mjs tui`）即可进入交互式总菜单。
 - **日常使用**：安装一次后，平时**直接点击桌面原本的 Antigravity 图标打开即可自动生效**！
 

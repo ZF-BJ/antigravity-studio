@@ -37,7 +37,7 @@ import { THEME_PRESETS } from './src/themes/presets.mjs';
 import { WINDOW_CHROME_PATCHES, NATIVE_FILE_PATCHES } from './src/i18n/native-patches.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const STUDIO_VERSION = '3.0.0';
+export const STUDIO_VERSION = '3.0.1';
 export const STUDIO_BACKUP_NAME = 'app.asar.studio-orig.bak';
 export const STUDIO_META_NAME = 'app.asar.studio-meta.json';
 

@@ -1,12 +1,11 @@
 /**
- * Antigravity Studio v3.0 — Integrated Dark Desktop GUI Launcher (Zero-Dependency DirectX WPF)
+ * Antigravity Studio v3.0.1 — Integrated Sage-Eyecare Desktop GUI Launcher (Zero-Dependency DirectX WPF)
  *
- * Compiles a native, hardware-accelerated WPF dark desktop console (`~36 KB` `.exe`, cached by hash
- * in `os.tmpdir()`) using Windows' built-in `.NET Framework 4.x csc.exe`.
- *
- * - Single cohesive dark window (no black cmd.exe window, no glued floating overlays!)
- * - Left side: 1-click actions (Install zh-CN, Install English UI, GitHub Check & Update, Auto-Heal & Launch, Themes, Preview, Restore)
- * - Right side (Home view ONLY): Quick shortcut tips + compact embedded Appreciation QR card in the bottom-right corner (click to zoom; no close button; auto-hides when viewing command execution logs!)
+ * Styled in the signature "青瓷护眼 (Sage Eyecare)" low-saturation Morandi celadon palette:
+ *   - Soothing celadon-porcelain surfaces (#ECF4ED / #F7FBF7), deep pine-ink typography (#1D2D23),
+ *     and emerald-jade accents (#2E7D5B / #5FA882) matching the in-app Studio Control Center!
+ *   - Cohesive single-window layout with natively embedded Appreciation QR card on the Home screen
+ *     (auto-switches to clean celadon log console during command execution).
  */
 
 import crypto from 'node:crypto';
@@ -29,7 +28,6 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -92,27 +90,27 @@ internal sealed class StudioLauncherWindow : Window {
     private void BuildUi() {
         Border outerFrame = new Border();
         outerFrame.Margin = new Thickness(14);
-        outerFrame.CornerRadius = new CornerRadius(16);
-        outerFrame.Background = Grad("#0B0F1C", "#0E1424");
-        outerFrame.BorderBrush = Hex("#24314D");
+        outerFrame.CornerRadius = new CornerRadius(18);
+        outerFrame.Background = Grad("#EFF6F0", "#E6F0E8");
+        outerFrame.BorderBrush = Hex("#C2D8C7");
         outerFrame.BorderThickness = new Thickness(1);
         outerFrame.Effect = new DropShadowEffect {
-            Color = Colors.Black,
-            BlurRadius = 24,
+            Color = Color.FromRgb(24, 52, 36),
+            BlurRadius = 26,
             ShadowDepth = 6,
-            Opacity = 0.62
+            Opacity = 0.20
         };
 
         Grid rootGrid = new Grid();
-        rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(56) });
+        rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(58) });
         rootGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        // 1. Custom Draggable Titlebar
+        // 1. Custom Draggable Titlebar (Sage Eyecare Header)
         Border titleBar = new Border();
-        titleBar.Background = Hex("#0E1426");
-        titleBar.CornerRadius = new CornerRadius(16, 16, 0, 0);
-        titleBar.BorderBrush = Hex("#1C263E");
+        titleBar.Background = Grad("#E3EFE5", "#ECF5EE");
+        titleBar.CornerRadius = new CornerRadius(18, 18, 0, 0);
+        titleBar.BorderBrush = Hex("#CFE1D3");
         titleBar.BorderThickness = new Thickness(0, 0, 0, 1);
         titleBar.Padding = new Thickness(20, 0, 14, 0);
         titleBar.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) {
@@ -124,8 +122,8 @@ internal sealed class StudioLauncherWindow : Window {
 
         StackPanel brandStack = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         Border logoBox = new Border {
-            Width = 32, Height = 32, CornerRadius = new CornerRadius(9),
-            Background = Grad("#6366F1", "#38BDF8"),
+            Width = 34, Height = 34, CornerRadius = new CornerRadius(10),
+            Background = Grad("#2E7D5B", "#5FA882"),
             Margin = new Thickness(0, 0, 11, 0)
         };
         logoBox.Child = new TextBlock {
@@ -136,12 +134,12 @@ internal sealed class StudioLauncherWindow : Window {
 
         StackPanel titleTextStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         titleTextStack.Children.Add(new TextBlock {
-            Text = "Antigravity Studio v3.0 · 桌面总控台",
-            Foreground = Hex("#F8FAFC"), FontSize = 14.5, FontWeight = FontWeights.Bold
+            Text = "Antigravity Studio v3.0.1 · 桌面总控台",
+            Foreground = Hex("#1D2D23"), FontSize = 15, FontWeight = FontWeights.Bold
         });
         titleTextStack.Children.Add(new TextBlock {
-            Text = "深度视觉重构 · 模拟 macOS 窗口栏 · 全量中文汉化 · GitHub 在线更新",
-            Foreground = Hex("#7E8CA8"), FontSize = 11, Margin = new Thickness(0, 1, 0, 0)
+            Text = "青瓷护眼主题 · 模拟苹果 macOS 窗口栏 · 全界面中文汉化 · GitHub 在线热更新",
+            Foreground = Hex("#5A7263"), FontSize = 11.2, Margin = new Thickness(0, 1, 0, 0)
         });
         brandStack.Children.Add(titleTextStack);
         DockPanel.SetDock(brandStack, Dock.Left);
@@ -151,20 +149,20 @@ internal sealed class StudioLauncherWindow : Window {
 
         _headerStatusBorder = new Border {
             CornerRadius = new CornerRadius(11),
-            Background = Hex("#142924"),
-            BorderBrush = Hex("#1F513F"),
+            Background = Hex("#D6ECDD"),
+            BorderBrush = Hex("#8EC5A5"),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(10, 3, 10, 3),
-            Margin = new Thickness(0, 0, 10, 0),
+            Margin = new Thickness(0, 0, 8, 0),
             VerticalAlignment = VerticalAlignment.Center
         };
         _headerStatusPill = new TextBlock {
-            Text = "正在读取状态...", Foreground = Hex("#34D399"), FontSize = 11.5, FontWeight = FontWeights.SemiBold
+            Text = "正在读取状态...", Foreground = Hex("#1F6346"), FontSize = 11.5, FontWeight = FontWeights.SemiBold
         };
         _headerStatusBorder.Child = _headerStatusPill;
         winBtns.Children.Add(_headerStatusBorder);
 
-        Button btnPickDir = MakeSmallHeaderButton("选择目录", "#182238", "#CBD5E1");
+        Button btnPickDir = MakeSmallHeaderButton("选择目录", "#E2EEE4", "#2C4034");
         btnPickDir.Margin = new Thickness(0, 0, 8, 0);
         btnPickDir.ToolTip = "手动指定自定义 Antigravity 安装目录";
         btnPickDir.Click += OnPickDirectory;
@@ -188,9 +186,9 @@ internal sealed class StudioLauncherWindow : Window {
         Border statusCard = new Border {
             Margin = new Thickness(20, 14, 20, 8),
             Padding = new Thickness(16, 10, 16, 10),
-            CornerRadius = new CornerRadius(12),
-            Background = Hex("#11182B"),
-            BorderBrush = Hex("#1E2B48"),
+            CornerRadius = new CornerRadius(13),
+            Background = Hex("#F7FBF7"),
+            BorderBrush = Hex("#CFE1D3"),
             BorderThickness = new Thickness(1)
         };
         Grid statusGrid = new Grid();
@@ -202,8 +200,8 @@ internal sealed class StudioLauncherWindow : Window {
         _valAppVer = AddMetricCell(statusGrid, 0, "客户端版本", "检测中...");
         _valPluginState = AddMetricCell(statusGrid, 1, "当前激活状态", "检测中...");
         _valBackup = AddMetricCell(statusGrid, 2, "防降级纯净备份", "检测中...");
-        TextBlock repoLink = AddMetricCell(statusGrid, 3, "GitHub 开源仓库 (点击访问)", "ZF-BJ/antigravity-studio");
-        repoLink.Foreground = Hex("#60A5FA");
+        TextBlock repoLink = AddMetricCell(statusGrid, 3, "GitHub 开源仓库 (点击打开)", "ZF-BJ/antigravity-studio");
+        repoLink.Foreground = Hex("#236B4E");
         repoLink.Cursor = Cursors.Hand;
         repoLink.MouseLeftButtonUp += delegate {
             try { Process.Start("https://github.com/ZF-BJ/antigravity-studio"); } catch {}
@@ -294,15 +292,15 @@ internal sealed class StudioLauncherWindow : Window {
 
         Border tipsCard = new Border {
             CornerRadius = new CornerRadius(13),
-            Background = Hex("#101729"),
-            BorderBrush = Hex("#1E2A45"),
+            Background = Hex("#F7FBF7"),
+            BorderBrush = Hex("#CFE1D3"),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(16, 14, 16, 14)
         };
         StackPanel tipsStack = new StackPanel();
         tipsStack.Children.Add(new TextBlock {
             Text = "使用指南 & 快捷键",
-            Foreground = Hex("#E2E8F0"), FontSize = 13, FontWeight = FontWeights.Bold,
+            Foreground = Hex("#1D2D23"), FontSize = 13, FontWeight = FontWeights.Bold,
             Margin = new Thickness(0, 0, 0, 10)
         });
         AddTipRow(tipsStack, "Alt + S", "在软件内随时唤出美化与汉化控制中心");
@@ -311,7 +309,7 @@ internal sealed class StudioLauncherWindow : Window {
         AddTipRow(tipsStack, "日常使用", "安装一次后，平时直接打开桌面原版图标即自动生效");
 
         _valPathHint = new TextBlock {
-            Text = "", Foreground = Hex("#64748B"), FontSize = 10.5,
+            Text = "", Foreground = Hex("#6B8273"), FontSize = 10.5,
             TextTrimming = TextTrimming.CharacterEllipsis,
             Margin = new Thickness(0, 12, 0, 0)
         };
@@ -320,11 +318,11 @@ internal sealed class StudioLauncherWindow : Window {
         Grid.SetRow(tipsCard, 0);
         _homeRightPanel.Children.Add(tipsCard);
 
-        // Embedded Bottom-Right Corner Appreciation QR Card (ONLY in Home Panel, NO close button, 100% part of window!)
+        // Embedded Bottom-Right Corner Appreciation QR Card (ONLY in Home Panel, NO close button, Sage + Warm Amber accent!)
         Border sponsorCard = new Border {
             CornerRadius = new CornerRadius(13),
-            Background = Grad("#151926", "#1A1720"),
-            BorderBrush = Hex("#47391B"),
+            Background = Grad("#F6FAF4", "#FBF7EC"),
+            BorderBrush = Hex("#DEC996"),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(12, 11, 14, 11)
         };
@@ -337,6 +335,8 @@ internal sealed class StudioLauncherWindow : Window {
             Width = 106, Height = 106,
             CornerRadius = new CornerRadius(9),
             Background = Brushes.White,
+            BorderBrush = Hex("#E2DEC9"),
+            BorderThickness = new Thickness(1),
             Padding = new Thickness(4),
             Cursor = Cursors.Hand,
             ToolTip = "点击放大查看完整赞赏码海报"
@@ -355,16 +355,16 @@ internal sealed class StudioLauncherWindow : Window {
         StackPanel spText = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         spText.Children.Add(new TextBlock {
             Text = "☕ 赞赏支持 · 蛋维尼亚",
-            Foreground = Hex("#FBBF24"), FontSize = 12.8, FontWeight = FontWeights.Bold
+            Foreground = Hex("#B46914"), FontSize = 13, FontWeight = FontWeights.Bold
         });
         spText.Children.Add(new TextBlock {
             Text = "“感谢各位大佬的馈赠，大佬 2027 年铁定是崛起势不可挡”",
-            Foreground = Hex("#CBD5E1"), FontSize = 11.2, TextWrapping = TextWrapping.Wrap,
+            Foreground = Hex("#2C4034"), FontSize = 11.2, TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 6, 0, 6)
         });
         TextBlock zoomHint = new TextBlock {
             Text = "微信扫一扫 · 点击二维码可放大",
-            Foreground = Hex("#8B98B8"), FontSize = 10.5, Cursor = Cursors.Hand
+            Foreground = Hex("#5A7263"), FontSize = 10.5, Cursor = Cursors.Hand
         };
         zoomHint.MouseLeftButtonUp += delegate {
             if (_qrZoomOverlay != null) _qrZoomOverlay.Visibility = Visibility.Visible;
@@ -378,12 +378,12 @@ internal sealed class StudioLauncherWindow : Window {
         _homeRightPanel.Children.Add(sponsorCard);
         rightContainer.Children.Add(_homeRightPanel);
 
-        // 3B. Execution Log Panel (Replaces Home Panel during any command so QR only appears on Home screen!)
+        // 3B. Execution Log Panel (Clean Sage Eyecare Console Log Surface!)
         _logRightPanel = new Grid { Visibility = Visibility.Collapsed };
         Border logCard = new Border {
             CornerRadius = new CornerRadius(13),
-            Background = Hex("#070A13"),
-            BorderBrush = Hex("#22304D"),
+            Background = Hex("#F5FAF5"),
+            BorderBrush = Hex("#C6DBC9"),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(12, 10, 12, 12)
         };
@@ -394,13 +394,13 @@ internal sealed class StudioLauncherWindow : Window {
 
         DockPanel logHeader = new DockPanel();
         _logTitle = new TextBlock {
-            Text = "执行输出", Foreground = Hex("#93C5FD"), FontSize = 12, FontWeight = FontWeights.Bold,
+            Text = "执行输出", Foreground = Hex("#236B4E"), FontSize = 12.2, FontWeight = FontWeights.Bold,
             VerticalAlignment = VerticalAlignment.Center
         };
         DockPanel.SetDock(_logTitle, Dock.Left);
         logHeader.Children.Add(_logTitle);
 
-        Button btnBackHome = MakeSmallHeaderButton("← 返回首页", "#17223B", "#CBD5E1");
+        Button btnBackHome = MakeSmallHeaderButton("← 返回首页", "#E2EEE4", "#2C4034");
         btnBackHome.Click += delegate {
             if (!_isBusy) ShowHomeView();
         };
@@ -412,7 +412,7 @@ internal sealed class StudioLauncherWindow : Window {
         _logBox = new TextBox {
             IsReadOnly = true,
             Background = Brushes.Transparent,
-            Foreground = Hex("#D6E0F7"),
+            Foreground = Hex("#1D2D23"),
             BorderThickness = new Thickness(0),
             FontFamily = new FontFamily("Consolas, Microsoft YaHei UI"),
             FontSize = 11.8,
@@ -432,9 +432,9 @@ internal sealed class StudioLauncherWindow : Window {
         Grid.SetRow(bodyGrid, 2);
         rootGrid.Children.Add(bodyGrid);
 
-        // 4. In-Window Full QR Poster Zoom Overlay (Click anywhere to close back to Home)
+        // 4. In-Window Full QR Poster Zoom Overlay
         _qrZoomOverlay = new Grid {
-            Background = new SolidColorBrush(Color.FromArgb(205, 6, 9, 18)),
+            Background = new SolidColorBrush(Color.FromArgb(140, 24, 42, 30)),
             Visibility = Visibility.Collapsed,
             Cursor = Cursors.Hand
         };
@@ -442,26 +442,34 @@ internal sealed class StudioLauncherWindow : Window {
         _qrZoomOverlay.MouseLeftButtonUp += delegate { _qrZoomOverlay.Visibility = Visibility.Collapsed; };
 
         Border zoomCard = new Border {
-            Width = 340, Height = 385,
-            CornerRadius = new CornerRadius(16),
-            Background = Hex("#141824"),
-            BorderBrush = Hex("#F59E0B"),
-            BorderThickness = new Thickness(1),
+            Width = 344, Height = 392,
+            CornerRadius = new CornerRadius(18),
+            Background = Hex("#F7FBF7"),
+            BorderBrush = Hex("#2E7D5B"),
+            BorderThickness = new Thickness(1.5),
             Padding = new Thickness(16),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
+        zoomCard.Effect = new DropShadowEffect { Color = Color.FromRgb(20, 44, 30), BlurRadius = 24, Opacity = 0.28 };
         StackPanel zoomStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-        Image fullQrImg = new Image { Width = 300, Height = 300, Stretch = Stretch.Uniform };
+        Border imgWrap = new Border {
+            CornerRadius = new CornerRadius(12),
+            ClipToBounds = true,
+            Width = 304,
+            Height = 304
+        };
+        Image fullQrImg = new Image { Width = 304, Height = 304, Stretch = Stretch.Uniform };
         RenderOptions.SetBitmapScalingMode(fullQrImg, BitmapScalingMode.HighQuality);
         BitmapSource fullSrc = LoadQrImage(false);
         if (fullSrc != null) fullQrImg.Source = fullSrc;
-        zoomStack.Children.Add(fullQrImg);
+        imgWrap.Child = fullQrImg;
+        zoomStack.Children.Add(imgWrap);
         zoomStack.Children.Add(new TextBlock {
             Text = "点击任意处返回控制台首页",
-            Foreground = Hex("#94A3B8"), FontSize = 12,
+            Foreground = Hex("#2E7D5B"), FontSize = 12, FontWeight = FontWeights.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, 12, 0, 0)
+            Margin = new Thickness(0, 14, 0, 0)
         });
         zoomCard.Child = zoomStack;
         _qrZoomOverlay.Children.Add(zoomCard);
@@ -495,10 +503,10 @@ internal sealed class StudioLauncherWindow : Window {
     private static TextBlock AddMetricCell(Grid grid, int col, string label, string initialVal) {
         StackPanel sp = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
         sp.Children.Add(new TextBlock {
-            Text = label, Foreground = Hex("#7886A4"), FontSize = 11
+            Text = label, Foreground = Hex("#5A7263"), FontSize = 11
         });
         TextBlock val = new TextBlock {
-            Text = initialVal, Foreground = Hex("#F1F5F9"), FontSize = 12.5, FontWeight = FontWeights.SemiBold,
+            Text = initialVal, Foreground = Hex("#1D2D23"), FontSize = 12.5, FontWeight = FontWeights.SemiBold,
             Margin = new Thickness(0, 3, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis
         };
         sp.Children.Add(val);
@@ -513,22 +521,23 @@ internal sealed class StudioLauncherWindow : Window {
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         Border b = new Border {
-            CornerRadius = new CornerRadius(5),
-            Background = Hex("#19233C"),
-            BorderBrush = Hex("#2A3B63"),
+            CornerRadius = new CornerRadius(6),
+            Background = Hex("#E2EFE5"),
+            BorderBrush = Hex("#BED8C5"),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(6, 2, 6, 2),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Top
         };
         b.Child = new TextBlock {
-            Text = badge, Foreground = Hex("#93C5FD"), FontSize = 10.8, FontFamily = new FontFamily("Consolas, Microsoft YaHei UI")
+            Text = badge, Foreground = Hex("#236B4E"), FontSize = 10.8, FontWeight = FontWeights.SemiBold,
+            FontFamily = new FontFamily("Consolas, Microsoft YaHei UI")
         };
         Grid.SetColumn(b, 0);
         row.Children.Add(b);
 
         TextBlock d = new TextBlock {
-            Text = desc, Foreground = Hex("#B8C4DC"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap,
+            Text = desc, Foreground = Hex("#2C4034"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(d, 1);
@@ -542,14 +551,14 @@ internal sealed class StudioLauncherWindow : Window {
             Cursor = Cursors.Hand,
             Foreground = Hex(fgHex),
             Background = Hex(bgHex),
-            BorderBrush = Hex("#2B3B5E"),
+            BorderBrush = Hex("#BFD6C5"),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(10, 4, 10, 4),
             FontSize = 11.5
         };
         ControlTemplate tpl = new ControlTemplate(typeof(Button));
         FrameworkElementFactory bd = new FrameworkElementFactory(typeof(Border));
-        bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(7));
+        bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));
         bd.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
         bd.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Button.BorderBrushProperty));
         bd.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Button.BorderThicknessProperty));
@@ -564,33 +573,33 @@ internal sealed class StudioLauncherWindow : Window {
     }
 
     private static Button MakeWindowControlButton(string glyph, bool isClose) {
-        Button btn = MakeSmallHeaderButton(glyph, "Transparent", "#94A3B8");
+        Button btn = MakeSmallHeaderButton(glyph, "#E2EEE4", "#3E5948");
         btn.Width = 30;
         btn.Height = 28;
         btn.Padding = new Thickness(0);
-        btn.BorderThickness = new Thickness(0);
+        btn.BorderBrush = Hex("#C8DEC9");
         btn.MouseEnter += delegate {
-            btn.Background = isClose ? Hex("#E11D48") : Hex("#1E293B");
-            btn.Foreground = Brushes.White;
+            btn.Background = isClose ? Hex("#DC4C4C") : Hex("#D0E4D4");
+            btn.Foreground = isClose ? Brushes.White : Hex("#1D2D23");
         };
         btn.MouseLeave += delegate {
-            btn.Background = Brushes.Transparent;
-            btn.Foreground = Hex("#94A3B8");
+            btn.Background = Hex("#E2EEE4");
+            btn.Foreground = Hex("#3E5948");
         };
         return btn;
     }
 
     private static Border MakeActionCard(string title, string sub, bool primary) {
-        Brush normalBg = primary ? (Brush)Grad("#252D5C", "#182C4E") : (Brush)Hex("#11182B");
-        Brush hoverBg = primary ? (Brush)Grad("#2F3A75", "#1E3863") : (Brush)Hex("#17213A");
-        Brush normalBorder = primary ? (Brush)Hex("#5865F2") : (Brush)Hex("#1F2C4A");
-        Brush hoverBorder = primary ? (Brush)Hex("#7DD3FC") : (Brush)Hex("#3B5284");
+        Brush normalBg = primary ? (Brush)Grad("#DCECE0", "#E5F2E8") : (Brush)Hex("#F7FBF7");
+        Brush hoverBg = primary ? (Brush)Grad("#CFE5D5", "#DCEEE0") : (Brush)Hex("#EBF5ED");
+        Brush normalBorder = primary ? (Brush)Hex("#2E7D5B") : (Brush)Hex("#CFE1D3");
+        Brush hoverBorder = primary ? (Brush)Hex("#236B4E") : (Brush)Hex("#5FA882");
 
         Border card = new Border {
             CornerRadius = new CornerRadius(12),
             Background = normalBg,
             BorderBrush = normalBorder,
-            BorderThickness = new Thickness(1),
+            BorderThickness = new Thickness(primary ? 1.5 : 1.0),
             Padding = new Thickness(15, 11, 15, 11),
             Margin = new Thickness(0, 0, 0, 8),
             Cursor = Cursors.Hand
@@ -598,7 +607,7 @@ internal sealed class StudioLauncherWindow : Window {
 
         DockPanel dp = new DockPanel();
         TextBlock arrow = new TextBlock {
-            Text = "›", Foreground = primary ? Hex("#7DD3FC") : Hex("#64748B"),
+            Text = "›", Foreground = primary ? Hex("#2E7D5B") : Hex("#6B8574"),
             FontSize = 20, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(8, -2, 0, 0)
         };
@@ -607,10 +616,10 @@ internal sealed class StudioLauncherWindow : Window {
 
         StackPanel sp = new StackPanel();
         sp.Children.Add(new TextBlock {
-            Text = title, Foreground = Hex("#F8FAFC"), FontSize = 13, FontWeight = FontWeights.SemiBold
+            Text = title, Foreground = Hex("#1D2D23"), FontSize = 13, FontWeight = FontWeights.SemiBold
         });
         sp.Children.Add(new TextBlock {
-            Text = sub, Foreground = primary ? Hex("#BAE6FD") : Hex("#8492B0"), FontSize = 11.2,
+            Text = sub, Foreground = primary ? Hex("#28644A") : Hex("#5A7263"), FontSize = 11.2,
             Margin = new Thickness(0, 3, 0, 0)
         });
         dp.Children.Add(sp);
@@ -649,7 +658,7 @@ internal sealed class StudioLauncherWindow : Window {
 
     private static string StripAnsi(string input) {
         if (string.IsNullOrEmpty(input)) return "";
-        return Regex.Replace(input, @"\\x1B\\[[0-9;]*[a-zA-Z]|\\x1B\\][^\x07]*\\x07", "");
+        return Regex.Replace(input, @"\\x1B\\[[0-9;]*[a-zA-Z]|\\x1B\\][^\\a]*\\a", "");
     }
 
     private static string ExtractJsonString(string json, string key) {
@@ -680,9 +689,9 @@ internal sealed class StudioLauncherWindow : Window {
             Dispatcher.BeginInvoke((Action)(delegate {
                 if (code != 0 || string.IsNullOrEmpty(output) || !output.Contains("\\"exists\\":true") && !output.Contains("\\"exists\\": true")) {
                     _headerStatusPill.Text = "未找到客户端";
-                    _headerStatusPill.Foreground = Hex("#F87171");
-                    _headerStatusBorder.Background = Hex("#2A151B");
-                    _headerStatusBorder.BorderBrush = Hex("#5C212E");
+                    _headerStatusPill.Foreground = Hex("#C44545");
+                    _headerStatusBorder.Background = Hex("#F9E4E4");
+                    _headerStatusBorder.BorderBrush = Hex("#E5B2B2");
                     _valAppVer.Text = "未检测到";
                     _valPluginState.Text = "请点击右上角选择目录";
                     _valBackup.Text = "-";
@@ -700,26 +709,26 @@ internal sealed class StudioLauncherWindow : Window {
 
                 if (hasStudio) {
                     _headerStatusPill.Text = "● 已激活 v" + studioVer;
-                    _headerStatusPill.Foreground = Hex("#34D399");
-                    _headerStatusBorder.Background = Hex("#132A24");
-                    _headerStatusBorder.BorderBrush = Hex("#1F5442");
+                    _headerStatusPill.Foreground = Hex("#1F6346");
+                    _headerStatusBorder.Background = Hex("#D6ECDD");
+                    _headerStatusBorder.BorderBrush = Hex("#8EC5A5");
                     _valPluginState.Text = "✔ 已激活 Studio v" + studioVer;
-                    _valPluginState.Foreground = Hex("#34D399");
+                    _valPluginState.Foreground = Hex("#257A4B");
                 } else {
                     _headerStatusPill.Text = "○ 官方原版未注入";
-                    _headerStatusPill.Foreground = Hex("#94A3B8");
-                    _headerStatusBorder.Background = Hex("#182032");
-                    _headerStatusBorder.BorderBrush = Hex("#2A3854");
+                    _headerStatusPill.Foreground = Hex("#5A7263");
+                    _headerStatusBorder.Background = Hex("#E2EEE4");
+                    _headerStatusBorder.BorderBrush = Hex("#C2D8C7");
                     _valPluginState.Text = "○ 官方纯净原版";
-                    _valPluginState.Foreground = Hex("#CBD5E1");
+                    _valPluginState.Foreground = Hex("#2C4034");
                 }
 
                 if (bakExists) {
                     _valBackup.Text = bakMatch ? ("✔ 版本一致 (v" + appVer + ")") : "↻ 待刷新为新版备份";
-                    _valBackup.Foreground = bakMatch ? Hex("#6EE7B7") : Hex("#FBBF24");
+                    _valBackup.Foreground = bakMatch ? Hex("#257A4B") : Hex("#B46914");
                 } else {
                     _valBackup.Text = "首次安装时自动创建";
-                    _valBackup.Foreground = Hex("#94A3B8");
+                    _valBackup.Foreground = Hex("#5A7263");
                 }
             }));
         });
