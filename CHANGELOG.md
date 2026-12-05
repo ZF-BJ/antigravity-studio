@@ -1,5 +1,10 @@
 # Changelog · 更新日志
 
+## v2.9.5 (2026-12-04)
+- 🐛 **修复 Windows 11 新版终端下控制台输入卡死与赞赏码不显示**：
+  - 后台赞赏码贴片改用 `detached: true` + `-STA` 完全脱离控制台句柄并移除跨进程 `SetOwner` 绑定，100% 杜绝抢占键盘输入或消息队列锁死。
+  - 针对 Windows 11 默认 `WindowsTerminal` 过滤隐藏的 `PseudoConsoleWindow` 伪句柄，直接追踪前台真实终端窗口坐标并对齐控制台排版字符。
+
 ## v2.9.4 (2026-12-04)
 - 🐛 **修复 Windows `cmd.exe` 双击 `.bat` 编码偏移报错**：将 `Antigravity-Studio控制台.bat` 改为 100% 纯英文 ASCII 指令 + 标准 `CRLF` 换行（中文窗口标题改由 Node 进程启动后安全写入），彻底避免 `cmd.exe` 在 `chcp 65001` 切页时因多字节中文偏移导致命令截断报错。
 

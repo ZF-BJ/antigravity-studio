@@ -1,11 +1,15 @@
 /**
- * Antigravity Studio — Non-Intrusive Console Home-Screen Corner QR Badge
+ * Antigravity Studio — Zero-Lock, Detached STA Console Corner QR Widget
  *
- * Strictly scoped ONLY to the interactive Console Home Menu (`首页`):
- *   - NEVER runs on CLI subcommands (`install`, `update`, `check-update`, `ensure`, `status`, `restore`, etc.)
- *   - Automatically hides whenever the user enters any action (`[1]`–`[7]`) inside the console
- *   - If the user clicks `×` to dismiss, stays permanently hidden for the rest of the session
- *   - Never steals keyboard focus (`WS_EX_NOACTIVATE`) and auto-exits when Node exits
+ * Key safety guarantees on Windows 10 & Windows 11 (conhost & WindowsTerminal):
+ *   1. Spawns with `detached: true, stdio: 'ignore'` (DETACHED_PROCESS) — ZERO shared CONIN$ handle,
+ *      so it can NEVER interfere with Node.js `readline` or freeze console keyboard input!
+ *   2. Runs PowerShell in `-STA` mode and NEVER calls cross-process `SetWindowLongPtr(GWL_HWNDPARENT)`,
+ *      preventing Win32 thread-input queue deadlocks on Windows 11 WindowsTerminal!
+ *   3. Explicitly ignores Windows 11's hidden `PseudoConsoleWindow` and tracks the actual visible
+ *      foreground `CASCADIA_HOSTING_WINDOW_CLASS` / `ConsoleWindowClass` window titled "Antigravity Studio*".
+ *   4. Uses `WS_EX_NOACTIVATE` + `WM_MOUSEACTIVATE -> MA_NOACTIVATE` so even clicking the QR to zoom
+ *      never steals keyboard focus from the command prompt!
  */
 
 import fs from 'node:fs';
@@ -21,6 +25,7 @@ export const PS_CORNER_QR_SCRIPT = `
 param(
   [int]$ParentPid,
   [string]$ImagePath,
+  [string]$StateFile,
   [switch]$DryRun
 )
 
@@ -36,7 +41,7 @@ using System.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-public static class AgyWin32 {
+public static class AgyQrWin32 {
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT {
         public int Left;
@@ -44,9 +49,6 @@ public static class AgyWin32 {
         public int Right;
         public int Bottom;
     }
-
-    [DllImport("kernel32.dll")]
-    public static extern IntPtr GetConsoleWindow();
 
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
@@ -66,22 +68,17 @@ public static class AgyWin32 {
     [DllImport("user32.dll", CharSet = CharSet.Auto)]
     public static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtr", SetLastError = true)]
-    private static extern IntPtr SetWindowLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
-
-    [DllImport("user32.dll", EntryPoint = "SetWindowLong", SetLastError = true)]
-    private static extern int SetWindowLong32(IntPtr hWnd, int nIndex, int dwNewLong);
-
-    public static void SetOwner(IntPtr child, IntPtr owner) {
-        if (IntPtr.Size == 8) SetWindowLongPtr64(child, -8, owner);
-        else SetWindowLong32(child, -8, owner.ToInt32());
-    }
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    public static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
 
     [DllImport("user32.dll")]
     public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
     [DllImport("gdi32.dll")]
     public static extern IntPtr CreateRoundRectRgn(int x1, int y1, int x2, int y2, int cx, int cy);
+
+    [DllImport("gdi32.dll")]
+    public static extern bool DeleteObject(IntPtr hObject);
 }
 
 public class NoActivateForm : Form {
@@ -89,10 +86,18 @@ public class NoActivateForm : Form {
     protected override CreateParams CreateParams {
         get {
             CreateParams cp = base.CreateParams;
-            // WS_EX_NOACTIVATE (0x08000000) | WS_EX_TOOLWINDOW (0x00000080)
-            cp.ExStyle |= 0x08000080;
+            // WS_EX_NOACTIVATE (0x08000000) | WS_EX_TOOLWINDOW (0x00000080) | WS_EX_TOPMOST (0x00000008)
+            cp.ExStyle |= 0x08000088;
             return cp;
         }
+    }
+    protected override void WndProc(ref Message m) {
+        // WM_MOUSEACTIVATE = 0x0021 -> MA_NOACTIVATE = 3 (clicking QR never steals focus from terminal!)
+        if (m.Msg == 0x0021) {
+            m.Result = (IntPtr)3;
+            return;
+        }
+        base.WndProc(ref m);
     }
 }
 '@
@@ -102,13 +107,13 @@ Add-Type -TypeDefinition $csharp -ReferencedAssemblies System.Windows.Forms, Sys
 
 $fullImg = [System.Drawing.Image]::FromFile($ImagePath)
 
-# Crop white QR core (removes wide dark outer padding so compact 112x112 corner view stays crisp & scannable)
+# Crop white QR core so compact 116x116 corner view has crisp, easily scannable WeChat radial spokes
 $cropRect = New-Object System.Drawing.Rectangle(284, 148, 456, 456)
-$croppedBmp = New-Object System.Drawing.Bitmap(224, 224)
+$croppedBmp = New-Object System.Drawing.Bitmap(232, 232)
 $g = [System.Drawing.Graphics]::FromImage($croppedBmp)
 $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
 $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
-$g.DrawImage($fullImg, (New-Object System.Drawing.Rectangle(0, 0, 224, 224)), $cropRect, [System.Drawing.GraphicsUnit]::Pixel)
+$g.DrawImage($fullImg, (New-Object System.Drawing.Rectangle(0, 0, 232, 232)), $cropRect, [System.Drawing.GraphicsUnit]::Pixel)
 $g.Dispose()
 
 if ($DryRun) {
@@ -118,45 +123,28 @@ if ($DryRun) {
     exit 0
 }
 
-function Find-TerminalWindow {
-    $cw = [AgyWin32]::GetConsoleWindow()
-    if ($cw -ne [IntPtr]::Zero -and [AgyWin32]::IsWindowVisible($cw)) {
-        $r = New-Object AgyWin32+RECT
-        if ([AgyWin32]::GetWindowRect($cw, [ref]$r) -and ($r.Right - $r.Left) -ge 320) {
-            return $cw
-        }
-    }
-    $fg = [AgyWin32]::GetForegroundWindow()
-    if ($fg -ne [IntPtr]::Zero -and [AgyWin32]::IsWindowVisible($fg)) {
-        $sb = New-Object System.Text.StringBuilder 256
-        [void][AgyWin32]::GetClassName($fg, $sb, 256)
-        $cls = $sb.ToString()
-        if ($cls -match 'CASCADIA_HOSTING_WINDOW_CLASS|ConsoleWindowClass|VirtualConsoleClass') {
-            return $fg
-        }
-    }
-    return [IntPtr]::Zero
-}
-
-$termHwnd = Find-TerminalWindow
-if ($termHwnd -eq [IntPtr]::Zero) {
-    $croppedBmp.Dispose()
-    $fullImg.Dispose()
-    exit 0
-}
-
 $script:expanded = $false
-$script:wantVisible = $true
+$script:lastTrackedHwnd = [IntPtr]::Zero
+$HWND_TOPMOST = [IntPtr](-1)
+$appCtx = New-Object System.Windows.Forms.ApplicationContext
 
-# Read SHOW / HIDE / EXIT commands asynchronously from stdin without blocking UI loop
-$stdinTask = [System.Console]::In.ReadLineAsync()
+# Capture initial foreground terminal at launch in case user disabled showTerminalTitleInTitlebar in Windows Terminal
+$script:initialTermHwnd = [IntPtr]::Zero
+$initFg = [AgyQrWin32]::GetForegroundWindow()
+if ($initFg -ne [IntPtr]::Zero) {
+    $ics = New-Object System.Text.StringBuilder 128
+    [void][AgyQrWin32]::GetClassName($initFg, $ics, 128)
+    if ($ics.ToString() -match 'CASCADIA_HOSTING_WINDOW_CLASS|ConsoleWindowClass|VirtualConsoleClass') {
+        $script:initialTermHwnd = $initFg
+    }
+}
 
 $form = New-Object NoActivateForm
 $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
 $form.ShowInTaskbar = $false
 $form.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
 $form.BackColor = [System.Drawing.Color]::FromArgb(24, 28, 38)
-$form.Size = New-Object System.Drawing.Size(130, 152)
+$form.Size = New-Object System.Drawing.Size(132, 154)
 
 $pic = New-Object System.Windows.Forms.PictureBox
 $pic.SizeMode = [System.Windows.Forms.PictureBoxSizeMode]::Zoom
@@ -165,34 +153,40 @@ $pic.BackColor = [System.Drawing.Color]::White
 $form.Controls.Add($pic)
 
 $lbl = New-Object System.Windows.Forms.Label
-$lbl.ForeColor = [System.Drawing.Color]::FromArgb(242, 198, 92)
+$lbl.ForeColor = [System.Drawing.Color]::FromArgb(245, 200, 92)
 $lbl.BackColor = [System.Drawing.Color]::Transparent
 $lbl.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 $lbl.Font = New-Object System.Drawing.Font("Microsoft YaHei UI", 8.0, [System.Drawing.FontStyle]::Regular)
 $lbl.Cursor = [System.Windows.Forms.Cursors]::Hand
 $form.Controls.Add($lbl)
 
+function Apply-Region {
+    $hRgn = [AgyQrWin32]::CreateRoundRectRgn(0, 0, $form.Width + 1, $form.Height + 1, 12, 12)
+    $form.Region = [System.Drawing.Region]::FromHrgn($hRgn)
+    [void][AgyQrWin32]::DeleteObject($hRgn)
+}
+
 function Update-CardLayout {
     if ($script:expanded) {
-        $w = 244; $h = 270
+        $w = 248; $h = 274
         $form.Size = New-Object System.Drawing.Size($w, $h)
         $pic.Location = New-Object System.Drawing.Point(8, 8)
-        $pic.Size = New-Object System.Drawing.Size(228, 228)
+        $pic.Size = New-Object System.Drawing.Size(232, 232)
         $pic.Image = $fullImg
-        $lbl.Location = New-Object System.Drawing.Point(4, 240)
-        $lbl.Size = New-Object System.Drawing.Size(236, 24)
-        $lbl.Text = "☕ 感谢支持 (点击缩回角落)"
+        $lbl.Location = New-Object System.Drawing.Point(4, 244)
+        $lbl.Size = New-Object System.Drawing.Size(240, 24)
+        $lbl.Text = "感谢支持 (点击缩回角落)"
     } else {
-        $w = 128; $h = 150
+        $w = 132; $h = 154
         $form.Size = New-Object System.Drawing.Size($w, $h)
         $pic.Location = New-Object System.Drawing.Point(8, 8)
-        $pic.Size = New-Object System.Drawing.Size(112, 112)
+        $pic.Size = New-Object System.Drawing.Size(116, 116)
         $pic.Image = $croppedBmp
-        $lbl.Location = New-Object System.Drawing.Point(2, 123)
-        $lbl.Size = New-Object System.Drawing.Size(124, 23)
-        $lbl.Text = "☕ 赞赏支持 (点击放大)"
+        $lbl.Location = New-Object System.Drawing.Point(2, 127)
+        $lbl.Size = New-Object System.Drawing.Size(128, 23)
+        $lbl.Text = "赞赏支持 (点击放大)"
     }
-    $form.Region = [System.Drawing.Region]::FromHrgn([AgyWin32]::CreateRoundRectRgn(0, 0, $form.Width + 1, $form.Height + 1, 12, 12))
+    Apply-Region
 }
 
 $toggleExpand = {
@@ -205,43 +199,67 @@ $lbl.Add_Click($toggleExpand)
 
 $form.Add_Paint({
     param($s, $e)
-    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(95, 234, 179, 8), 1)
+    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(115, 234, 179, 8), 1)
     $e.Graphics.DrawRectangle($pen, 0, 0, $form.Width - 1, $form.Height - 1)
     $pen.Dispose()
 })
 
+function Test-IsStudioTerminal([IntPtr]$hwnd) {
+    if ($hwnd -eq [IntPtr]::Zero -or (-not [AgyQrWin32]::IsWindow($hwnd)) -or (-not [AgyQrWin32]::IsWindowVisible($hwnd)) -or [AgyQrWin32]::IsIconic($hwnd)) {
+        return $false
+    }
+    $cs = New-Object System.Text.StringBuilder 128
+    [void][AgyQrWin32]::GetClassName($hwnd, $cs, 128)
+    $cls = $cs.ToString()
+    if ($cls -eq 'PseudoConsoleWindow') { return $false }
+    if ($cls -notmatch 'CASCADIA_HOSTING_WINDOW_CLASS|ConsoleWindowClass|VirtualConsoleClass') {
+        return $false
+    }
+    $ts = New-Object System.Text.StringBuilder 256
+    [void][AgyQrWin32]::GetWindowText($hwnd, $ts, 256)
+    $title = $ts.ToString()
+    if ($title -like '*Antigravity Studio*') { return $true }
+    if ($hwnd -eq $script:initialTermHwnd -and ($title -eq 'Windows PowerShell' -or $title -eq 'Command Prompt' -or $title -match 'cmd\.exe')) {
+        return $true
+    }
+    return $false
+}
+
 function Sync-Position {
-    if ($stdinTask -ne $null -and $stdinTask.IsCompleted) {
-        $cmd = $stdinTask.Result
-        if ($cmd -eq $null -or $cmd -eq 'EXIT') {
-            $form.Close()
-            return
-        }
-        if ($cmd -eq 'HIDE') {
-            $script:wantVisible = $false
-            $script:expanded = $false
-        } elseif ($cmd -eq 'SHOW') {
-            $script:wantVisible = $true
-        }
-        $stdinTask = [System.Console]::In.ReadLineAsync()
+    $pProc = Get-Process -Id $ParentPid -ErrorAction SilentlyContinue
+    if ((-not $pProc) -or (-not (Test-Path -LiteralPath $StateFile))) {
+        $form.Close()
+        return
     }
 
-    if (-not [AgyWin32]::IsWindow($termHwnd)) {
+    $mode = ''
+    try { $mode = [System.IO.File]::ReadAllText($StateFile).Trim() } catch { $mode = 'HIDE' }
+    if ($mode -eq 'EXIT') {
         $form.Close()
         return
     }
-    $pProc = Get-Process -Id $ParentPid -ErrorAction SilentlyContinue
-    if (-not $pProc) {
-        $form.Close()
-        return
-    }
-    if ((-not $script:wantVisible) -or [AgyWin32]::IsIconic($termHwnd) -or (-not [AgyWin32]::IsWindowVisible($termHwnd))) {
+    if ($mode -ne 'SHOW') {
+        $script:expanded = $false
         if ($form.Visible) { $form.Hide() }
         return
     }
 
-    $r = New-Object AgyWin32+RECT
-    if ([AgyWin32]::GetWindowRect($termHwnd, [ref]$r)) {
+    $fg = [AgyQrWin32]::GetForegroundWindow()
+    $target = [IntPtr]::Zero
+    if (Test-IsStudioTerminal $fg) {
+        $target = $fg
+        $script:lastTrackedHwnd = $fg
+    } elseif ($fg -eq $form.Handle -and (Test-IsStudioTerminal $script:lastTrackedHwnd)) {
+        $target = $script:lastTrackedHwnd
+    }
+
+    if ($target -eq [IntPtr]::Zero) {
+        if ($form.Visible) { $form.Hide() }
+        return
+    }
+
+    $r = New-Object AgyQrWin32+RECT
+    if ([AgyQrWin32]::GetWindowRect($target, [ref]$r)) {
         $tw = $r.Right - $r.Left
         $th = $r.Bottom - $r.Top
         if ($tw -lt 420 -or $th -lt 260) {
@@ -249,24 +267,22 @@ function Sync-Position {
             return
         }
         $x = $r.Right - $form.Width - 26
-        $y = $r.Bottom - $form.Height - 20
+        $y = $r.Bottom - $form.Height - 22
         if (-not $form.Visible) {
             Update-CardLayout
+            $form.Location = New-Object System.Drawing.Point($x, $y)
             $form.Show()
-            [AgyWin32]::SetOwner($form.Handle, $termHwnd)
         }
-        # SWP_NOACTIVATE (0x0010) | SWP_NOZORDER (0x0004) | SWP_NOSIZE (0x0001) = 0x0015
-        [void][AgyWin32]::SetWindowPos($form.Handle, [IntPtr]::Zero, $x, $y, 0, 0, 0x0015)
+        # SWP_NOACTIVATE (0x0010) | SWP_NOSIZE (0x0001) = 0x0011 with HWND_TOPMOST (-1)
+        [void][AgyQrWin32]::SetWindowPos($form.Handle, $HWND_TOPMOST, $x, $y, 0, 0, 0x0011)
     }
 }
 
 Update-CardLayout
-$form.Show()
-[AgyWin32]::SetOwner($form.Handle, $termHwnd)
 Sync-Position
 
 $timer = New-Object System.Windows.Forms.Timer
-$timer.Interval = 70
+$timer.Interval = 75
 $timer.Add_Tick({ Sync-Position })
 $timer.Start()
 
@@ -274,10 +290,11 @@ $form.Add_FormClosed({
     $timer.Stop()
     $croppedBmp.Dispose()
     $fullImg.Dispose()
-    [System.Windows.Forms.Application]::ExitThread()
+    try { if (Test-Path -LiteralPath $StateFile) { Remove-Item -LiteralPath $StateFile -Force -ErrorAction SilentlyContinue } } catch {}
+    $appCtx.ExitThread()
 })
 
-[System.Windows.Forms.Application]::Run($form)
+[System.Windows.Forms.Application]::Run($appCtx)
 `;
 
 export function createConsoleCornerQr() {
@@ -289,50 +306,62 @@ export function createConsoleCornerQr() {
     return noop;
   }
 
-  let child = null;
+  const stateFile = path.join(os.tmpdir(), `agy-studio-qr-${process.pid}.state`);
   try {
-    const scriptBody = `${PS_CORNER_QR_SCRIPT}\n`;
-    const invocation = `& {\n${scriptBody}\n} -ParentPid ${process.pid} -ImagePath '${QR_IMAGE_PATH.replace(/'/g, "''")}'`;
-    const encoded = Buffer.from(invocation, 'utf16le').toString('base64');
-
-    child = spawn(
-      'powershell.exe',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded],
-      {
-        stdio: ['pipe', 'ignore', 'ignore'],
-        windowsHide: true,
-      }
-    );
-    child.stdin.on('error', () => {});
-    child.unref();
+    fs.writeFileSync(stateFile, 'SHOW', 'utf8');
   } catch {
     return noop;
   }
 
-  const sendCmd = (line) => {
-    if (child && !child.killed && child.stdin && !child.stdin.destroyed) {
-      try {
-        child.stdin.write(line + '\n');
-      } catch {}
-    }
+  let child = null;
+  try {
+    const invocation = `& {\n${PS_CORNER_QR_SCRIPT}\n} -ParentPid ${process.pid} -ImagePath '${QR_IMAGE_PATH.replace(
+      /'/g,
+      "''"
+    )}' -StateFile '${stateFile.replace(/'/g, "''")}'`;
+    const encoded = Buffer.from(invocation, 'utf16le').toString('base64');
+
+    child = spawn(
+      'powershell.exe',
+      ['-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded],
+      {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true,
+      }
+    );
+    child.unref();
+  } catch {
+    try { fs.unlinkSync(stateFile); } catch {}
+    return noop;
+  }
+
+  const writeState = (val) => {
+    try {
+      fs.writeFileSync(stateFile, val, 'utf8');
+    } catch {}
   };
 
+  let disposed = false;
   const dispose = () => {
-    if (!child) return;
-    sendCmd('EXIT');
-    const ref = child;
-    child = null;
+    if (disposed) return;
+    disposed = true;
     try {
-      ref.stdin?.end();
-      ref.kill();
+      fs.unlinkSync(stateFile);
     } catch {}
+    if (child && !child.killed) {
+      try {
+        child.kill();
+      } catch {}
+    }
+    child = null;
   };
 
   process.once('exit', dispose);
 
   return {
     setVisible(visible) {
-      sendCmd(visible ? 'SHOW' : 'HIDE');
+      if (!disposed) writeState(visible ? 'SHOW' : 'HIDE');
     },
     dispose,
   };

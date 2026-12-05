@@ -1,5 +1,6 @@
 @echo off
 chcp 65001 >nul
+title Antigravity Studio Console
 cd /d "%~dp0"
 
 where node >nul 2>nul

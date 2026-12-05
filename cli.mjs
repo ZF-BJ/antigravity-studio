@@ -37,7 +37,7 @@ import { THEME_PRESETS } from './src/themes/presets.mjs';
 import { WINDOW_CHROME_PATCHES, NATIVE_FILE_PATCHES } from './src/i18n/native-patches.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const STUDIO_VERSION = '2.9.4';
+export const STUDIO_VERSION = '2.9.5';
 export const STUDIO_BACKUP_NAME = 'app.asar.studio-orig.bak';
 export const STUDIO_META_NAME = 'app.asar.studio-meta.json';
 
@@ -447,17 +447,17 @@ function printStatusSummary(resDir, repoSlug) {
   const cur = inspectAsarState(asarPath);
   const sb = inspectAsarState(studioBak);
 
-  console.log(`  📂 客户端目录 : ${C.cyan}${resDir}${C.reset}`);
-  console.log(`  🧩 客户端版本 : ${C.bold}Antigravity v${cur.version}${C.reset}`);
+  console.log(`  客户端目录 : ${C.cyan}${resDir}${C.reset}`);
+  console.log(`  客户端版本 : ${C.bold}Antigravity v${cur.version}${C.reset}`);
   console.log(
-    `  ⚡ 当前状态   : ${
+    `  当前状态   : ${
       cur.hasStudio
-        ? `${C.green}✔ 已激活 Antigravity Studio v${cur.studioVersion || STUDIO_VERSION}${C.reset}`
+        ? `${C.green}已激活 Antigravity Studio v${cur.studioVersion || STUDIO_VERSION}${C.reset}`
         : cur.isClean && sb.exists && sb.version !== cur.version
-          ? `${C.yellow}↻ 官方刚升级至 v${cur.version}（选 [1] 或 [4] 即可一键恢复美化与汉化）${C.reset}`
+          ? `${C.yellow}官方刚升级至 v${cur.version}（选 [1] 或 [4] 即可一键恢复美化与汉化）${C.reset}`
           : cur.hasThirdParty
-            ? `${C.yellow}⚠ 检测到其他第三方补丁${C.reset}`
-            : `${C.dim}○ 官方纯净原版（未注入）${C.reset}`
+            ? `${C.yellow}检测到其他第三方补丁${C.reset}`
+            : `${C.dim}官方纯净原版（未注入）${C.reset}`
     }`
   );
   if (sb.exists) {
@@ -466,14 +466,14 @@ function printStatusSummary(resDir, repoSlug) {
         ? `${C.green}版本一致 v${sb.version}${C.reset}`
         : `${C.yellow}旧备份 v${sb.version}（安装时自动刷新为 v${cur.version}）${C.reset}`;
     console.log(
-      `  🛡️ 纯净备份   : ${C.green}✔ ${STUDIO_BACKUP_NAME}${C.reset} (${(sb.size / 1024 / 1024).toFixed(1)} MB · ${matchTag})`
+      `  纯净备份   : ${C.green}${STUDIO_BACKUP_NAME}${C.reset} (${(sb.size / 1024 / 1024).toFixed(1)} MB · ${matchTag})`
     );
   } else {
-    console.log(`  🛡️ 纯净备份   : ${C.dim}尚未创建（首次安装时自动生成）${C.reset}`);
+    console.log(`  纯净备份   : ${C.dim}尚未创建（首次安装时自动生成）${C.reset}`);
   }
-  console.log(`  🌐 开源仓库   : ${C.cyan}https://github.com/${repoSlug}${C.reset}`);
+  console.log(`  开源仓库   : ${C.cyan}https://github.com/${repoSlug}${C.reset}`);
   if (meta && meta.installedAt) {
-    console.log(`  🕒 最近注入   : ${C.dim}${meta.installedAt}${C.reset}`);
+    console.log(`  最近注入   : ${C.dim}${meta.installedAt}${C.reset}`);
   }
 }
 
@@ -580,16 +580,16 @@ async function cmdMenu(flags) {
       printStatusSummary(resDir, repoSlug);
       console.log(`${C.dim}  ────────────────────────────────────────────────────────────────────────${C.reset}`);
       console.log(`
-  ${C.bold}请选择要执行的操作（输入序号后按回车）:${C.reset}
+  ${C.bold}请选择要执行的操作（输入数字后按回车）:${C.reset}
 
-    ${C.cyan}[1]${C.reset} 🚀 一键安装 / 重新注入（8套主题 +  模拟 macOS + 全界面中文汉化）
-    ${C.cyan}[2]${C.reset} 🌍 仅安装主题美化与  模式（保持原版 English 英文界面）
-    ${C.cyan}[3]${C.reset} 🔄 检测 GitHub 更新 & 一键拉取升级插件
-    ${C.cyan}[4]${C.reset} ⚡ 极速自检并启动 Antigravity（官方更新冲掉补丁后秒级自动修复）
-    ${C.cyan}[5]${C.reset} 🎨 查看全部内置深/浅主题列表
-    ${C.cyan}[6]${C.reset} 🖥️ 在浏览器中打开交互式效果预览页
-    ${C.cyan}[7]${C.reset} 🔙 一键无损还原为 Antigravity 官方纯净原版
-    ${C.cyan}[0]${C.reset} ✖  退出控制台
+    ${C.cyan}[1]${C.reset} 一键安装 / 重新注入（8套主题 + 模拟 macOS + 全界面中文汉化）
+    ${C.cyan}[2]${C.reset} 仅安装主题美化与 macOS 模式（保持原版 English 英文界面）
+    ${C.cyan}[3]${C.reset} 检测 GitHub 更新 & 一键拉取升级插件
+    ${C.cyan}[4]${C.reset} 极速自检并启动 Antigravity（官方更新冲掉补丁后秒级自动修复）
+    ${C.cyan}[5]${C.reset} 查看全部内置深/浅主题列表
+    ${C.cyan}[6]${C.reset} 在浏览器中打开交互式效果预览页
+    ${C.cyan}[7]${C.reset} 一键无损还原为 Antigravity 官方纯净原版
+    ${C.cyan}[0]${C.reset} 退出控制台
 `);
 
       cornerQr.setVisible(true);
