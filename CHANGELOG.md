@@ -1,5 +1,8 @@
 # Changelog · 更新日志
 
+## v3.0.2 (2026-12-04)
+- ✨ **专属青瓷星耀应用图标**：新增多分辨率原生 Windows 图标 [assets/app-icon.ico](assets/app-icon.ico)（16px～256px），通过 `/win32icon` 与 WPF `Window.Icon` 双重内嵌，任务栏、Alt+Tab 切换与窗口标题栏均呈现专属翡翠青瓷星耀图标。
+
 ## v3.0.1 (2026-12-04)
 - 🌿 **桌面总控台全面焕新为「青瓷护眼 (Sage Eyecare)」配色**：将 `Antigravity-Studio控制台.bat` 打开的一体化桌面窗口统一为柔和清爽的低饱和莫兰迪豆沙青绿卡片 + 深松针墨绿排版 + 翡翠绿强调色，与应用内「青瓷护眼」面板视觉高度一致。
 

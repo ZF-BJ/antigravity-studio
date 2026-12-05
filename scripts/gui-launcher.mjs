@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 export const QR_IMAGE_PATH = path.join(ROOT_DIR, 'assets', 'sponsor-qr.jpg');
+export const APP_ICON_PATH = path.join(ROOT_DIR, 'assets', 'app-icon.ico');
 
 export const WPF_LAUNCHER_CSHARP = `
 using System;
@@ -54,13 +55,18 @@ internal sealed class StudioLauncherWindow : Window {
     private TextBlock _logTitle;
     private Grid _qrZoomOverlay;
 
-    public StudioLauncherWindow(string nodeExe, string studioDir, string qrPath) {
+    public StudioLauncherWindow(string nodeExe, string studioDir, string qrPath, string iconPath) {
         _nodeExe = nodeExe;
         _studioDir = studioDir;
         _cliPath = Path.Combine(studioDir, "cli.mjs");
         _qrPath = qrPath;
 
         Title = "Antigravity Studio - 统一管理控制台";
+        if (!string.IsNullOrEmpty(iconPath) && File.Exists(iconPath)) {
+            try {
+                Icon = BitmapFrame.Create(new Uri(iconPath, UriKind.Absolute));
+            } catch {}
+        }
         Width = 910;
         Height = 620;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -134,7 +140,7 @@ internal sealed class StudioLauncherWindow : Window {
 
         StackPanel titleTextStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         titleTextStack.Children.Add(new TextBlock {
-            Text = "Antigravity Studio v3.0.1 · 桌面总控台",
+            Text = "Antigravity Studio v3.0.2 · 桌面总控台",
             Foreground = Hex("#1D2D23"), FontSize = 15, FontWeight = FontWeights.Bold
         });
         titleTextStack.Children.Add(new TextBlock {
@@ -912,8 +918,9 @@ internal static class Program {
             return 0;
         }
         if (args.Length < 3) return 1;
+        string iconPath = args.Length >= 4 ? args[3] : "";
         Application app = new Application();
-        StudioLauncherWindow win = new StudioLauncherWindow(args[0], args[1], args[2]);
+        StudioLauncherWindow win = new StudioLauncherWindow(args[0], args[1], args[2], iconPath);
         app.Run(win);
         return 0;
     }
@@ -941,7 +948,10 @@ export function ensureGuiLauncherExe() {
   const tool = findCscAndWpf();
   if (!tool) return null;
 
-  const hash = crypto.createHash('sha1').update(WPF_LAUNCHER_CSHARP).digest('hex').slice(0, 10);
+  const hasIcon = fs.existsSync(APP_ICON_PATH);
+  const hasher = crypto.createHash('sha1').update(WPF_LAUNCHER_CSHARP);
+  if (hasIcon) hasher.update(fs.readFileSync(APP_ICON_PATH));
+  const hash = hasher.digest('hex').slice(0, 10);
   const cacheDir = path.join(os.tmpdir(), 'antigravity-studio-cache');
   fs.mkdirSync(cacheDir, { recursive: true });
   const exePath = path.join(cacheDir, `AntigravityStudioConsole-${hash}.exe`);
@@ -950,25 +960,25 @@ export function ensureGuiLauncherExe() {
   const csPath = path.join(cacheDir, `AntigravityStudioConsole-${hash}.cs`);
   fs.writeFileSync(csPath, '\uFEFF' + WPF_LAUNCHER_CSHARP, 'utf8');
   try {
-    execFileSync(
-      tool.csc,
-      [
-        '/nologo',
-        '/optimize+',
-        '/target:winexe',
-        `/out:${exePath}`,
-        `/lib:${tool.wpf}`,
-        '/r:System.dll',
-        '/r:System.Core.dll',
-        '/r:System.Xaml.dll',
-        '/r:WindowsBase.dll',
-        '/r:PresentationCore.dll',
-        '/r:PresentationFramework.dll',
-        '/r:System.Windows.Forms.dll',
-        csPath,
-      ],
-      { windowsHide: true, stdio: 'pipe', timeout: 15000 }
-    );
+    const cscArgs = [
+      '/nologo',
+      '/optimize+',
+      '/target:winexe',
+      `/out:${exePath}`,
+      `/lib:${tool.wpf}`,
+      '/r:System.dll',
+      '/r:System.Core.dll',
+      '/r:System.Xaml.dll',
+      '/r:WindowsBase.dll',
+      '/r:PresentationCore.dll',
+      '/r:PresentationFramework.dll',
+      '/r:System.Windows.Forms.dll',
+    ];
+    if (hasIcon) {
+      cscArgs.push(`/win32icon:${APP_ICON_PATH}`);
+    }
+    cscArgs.push(csPath);
+    execFileSync(tool.csc, cscArgs, { windowsHide: true, stdio: 'pipe', timeout: 15000 });
     try { fs.unlinkSync(csPath); } catch {}
     return fs.existsSync(exePath) ? exePath : null;
   } catch (err) {
@@ -980,7 +990,7 @@ export function ensureGuiLauncherExe() {
 export function launchDesktopGuiConsole() {
   const exePath = ensureGuiLauncherExe();
   if (!exePath) return false;
-  const child = spawn(exePath, [process.execPath, ROOT_DIR, QR_IMAGE_PATH], {
+  const child = spawn(exePath, [process.execPath, ROOT_DIR, QR_IMAGE_PATH, APP_ICON_PATH], {
     detached: true,
     stdio: 'ignore',
     windowsHide: true,

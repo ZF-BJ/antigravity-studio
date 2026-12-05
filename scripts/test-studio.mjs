@@ -36,7 +36,7 @@ import {
   parsePaxExtendedHeader,
   extractTarBuffer,
 } from '../scripts/updater.mjs';
-import { QR_IMAGE_PATH, WPF_LAUNCHER_CSHARP, ensureGuiLauncherExe } from '../scripts/gui-launcher.mjs';
+import { QR_IMAGE_PATH, APP_ICON_PATH, WPF_LAUNCHER_CSHARP, ensureGuiLauncherExe } from '../scripts/gui-launcher.mjs';
 
 console.log('Running Antigravity Studio v2.0 self-tests...\n');
 
@@ -301,6 +301,7 @@ try {
 }
 
 assert.ok(fs.existsSync(QR_IMAGE_PATH), 'Sponsor QR image must exist');
+assert.ok(fs.existsSync(APP_ICON_PATH), 'Multi-res app-icon.ico must exist');
 assert.ok(WPF_LAUNCHER_CSHARP.includes('StudioLauncherWindow') && WPF_LAUNCHER_CSHARP.includes('ShowHomeView'), 'Integrated WPF dark launcher source must exist');
 if (os.platform() === 'win32') {
   const guiExe = ensureGuiLauncherExe();
