@@ -4,7 +4,7 @@
 
 **Google Antigravity 2.0 深度视觉重构 · Windows 模拟苹果 macOS 模式 · 全界面中文汉化开源套件**
 
-[![Version](https://img.shields.io/badge/version-2.9.3-6366f1?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.9.4-6366f1?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-f59e0b?style=flat-square)](#)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-22c55e?style=flat-square)](https://nodejs.org/)

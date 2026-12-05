@@ -303,4 +303,10 @@ try {
 assert.ok(fs.existsSync(QR_IMAGE_PATH), 'Sponsor QR image must exist');
 assert.ok(PS_CORNER_QR_SCRIPT.includes('NoActivateForm') && PS_CORNER_QR_SCRIPT.includes('HIDE'), 'Console corner QR must support non-activating home-only visibility');
 
+// Ensure Windows .bat launcher is 100% pure 7-bit ASCII + CRLF so cmd.exe never corrupts offsets after chcp 65001!
+const batPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '../Antigravity-Studio控制台.bat');
+const batBuf = fs.readFileSync(batPath);
+assert.ok(batBuf.every((b) => b < 128), '.bat file MUST contain only pure 7-bit ASCII bytes');
+assert.ok(batBuf.toString('ascii').includes('\r\n') && !/(?<!\r)\n/.test(batBuf.toString('ascii')), '.bat file MUST use CRLF line endings');
+
 console.log('\nAll Antigravity Studio v2.9 tests passed!');

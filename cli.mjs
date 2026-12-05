@@ -37,7 +37,7 @@ import { THEME_PRESETS } from './src/themes/presets.mjs';
 import { WINDOW_CHROME_PATCHES, NATIVE_FILE_PATCHES } from './src/i18n/native-patches.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const STUDIO_VERSION = '2.9.3';
+export const STUDIO_VERSION = '2.9.4';
 export const STUDIO_BACKUP_NAME = 'app.asar.studio-orig.bak';
 export const STUDIO_META_NAME = 'app.asar.studio-meta.json';
 
@@ -568,6 +568,9 @@ async function cmdMenu(flags) {
   };
 
   try {
+    if (process.stdout.isTTY) {
+      process.stdout.write(`\x1b]0;Antigravity Studio v${STUDIO_VERSION} - 统一管理控制台\x07`);
+    }
     while (true) {
       if (process.stdout.isTTY) {
         console.clear();
