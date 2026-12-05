@@ -36,7 +36,7 @@ import {
   parsePaxExtendedHeader,
   extractTarBuffer,
 } from '../scripts/updater.mjs';
-import { QR_IMAGE_PATH, CSHARP_QR_SOURCE, ensureCornerQrHelperExe } from '../scripts/console-qr.mjs';
+import { QR_IMAGE_PATH, WPF_LAUNCHER_CSHARP, ensureGuiLauncherExe } from '../scripts/gui-launcher.mjs';
 
 console.log('Running Antigravity Studio v2.0 self-tests...\n');
 
@@ -301,10 +301,10 @@ try {
 }
 
 assert.ok(fs.existsSync(QR_IMAGE_PATH), 'Sponsor QR image must exist');
-assert.ok(CSHARP_QR_SOURCE.includes('WM_MOUSEACTIVATE') && CSHARP_QR_SOURCE.includes('CornerQrForm'), 'Console corner QR must use non-activating native GUI form');
+assert.ok(WPF_LAUNCHER_CSHARP.includes('StudioLauncherWindow') && WPF_LAUNCHER_CSHARP.includes('ShowHomeView'), 'Integrated WPF dark launcher source must exist');
 if (os.platform() === 'win32') {
-  const qrExe = ensureCornerQrHelperExe();
-  assert.ok(qrExe && fs.existsSync(qrExe), 'Native Win32 corner QR helper EXE must compile cleanly on Windows');
+  const guiExe = ensureGuiLauncherExe();
+  assert.ok(guiExe && fs.existsSync(guiExe), 'Integrated WPF Dark Desktop Console EXE must compile cleanly on Windows');
 }
 
 // Ensure Windows .bat launcher is 100% pure 7-bit ASCII + CRLF so cmd.exe never corrupts offsets after chcp 65001!

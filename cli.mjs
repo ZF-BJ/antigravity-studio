@@ -32,12 +32,12 @@ import {
   checkRemoteUpdate,
   downloadStudioUpdate,
 } from './scripts/updater.mjs';
-import { createConsoleCornerQr } from './scripts/console-qr.mjs';
+import { launchDesktopGuiConsole } from './scripts/gui-launcher.mjs';
 import { THEME_PRESETS } from './src/themes/presets.mjs';
 import { WINDOW_CHROME_PATCHES, NATIVE_FILE_PATCHES } from './src/i18n/native-patches.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const STUDIO_VERSION = '2.9.6';
+export const STUDIO_VERSION = '3.0.0';
 export const STUDIO_BACKUP_NAME = 'app.asar.studio-orig.bak';
 export const STUDIO_META_NAME = 'app.asar.studio-meta.json';
 
@@ -60,7 +60,7 @@ function banner(subtitle = '深度视觉重构 · 模拟 macOS · 在线热更�
 }
 
 function parseArgs(argv) {
-  const args = { cmd: argv[0] || 'menu', flags: {} };
+  const args = { cmd: argv[0] || (os.platform() === 'win32' ? 'gui' : 'menu'), flags: {} };
   for (let i = 1; i < argv.length; i++) {
     const token = argv[i];
     if (token.startsWith('--')) {
@@ -512,7 +512,6 @@ async function cmdMenu(flags) {
     process.stdout.write(`\x1b]0;Antigravity Studio v${STUDIO_VERSION} - 统一管理控制台\x07`);
   }
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const cornerQr = createConsoleCornerQr();
   let customPath = flags.path || null;
   const repoSlug = resolveRepoSlug(__dirname, flags.repo);
 
@@ -595,17 +594,12 @@ async function cmdMenu(flags) {
     ${C.cyan}[0]${C.reset} 退出控制台
 `);
 
-      cornerQr.setVisible(true);
       const choice = (await rl.question(`  ${C.cyan}❯ 请输入选项 [0-7]: ${C.reset}`)).trim().toLowerCase();
 
       if (choice === '0' || choice === 'q' || choice === 'exit') {
-        cornerQr.dispose();
         console.log(`\n  ${C.dim}已退出 Antigravity Studio 控制台。${C.reset}\n`);
         break;
       }
-
-      // Hide the corner QR immediately when entering any action screen so only the Home Menu shows it!
-      cornerQr.setVisible(false);
 
       switch (choice) {
         case '1': {
@@ -764,7 +758,6 @@ async function cmdMenu(flags) {
       }
     }
   } finally {
-    cornerQr.dispose();
     rl.close();
   }
 }
@@ -777,14 +770,36 @@ function cmdThemes() {
 }
 
 function cmdStatus(flags) {
-  banner();
   const resDir = detectResourcesDir(flags.path);
+  const repoSlug = resolveRepoSlug(__dirname, flags.repo);
+  if (flags.json) {
+    if (!resDir) {
+      console.log(JSON.stringify({ exists: false, repoSlug }));
+      return;
+    }
+    const cur = inspectAsarState(path.join(resDir, 'app.asar'));
+    const sb = inspectAsarState(path.join(resDir, STUDIO_BACKUP_NAME));
+    console.log(
+      JSON.stringify({
+        exists: Boolean(cur.exists),
+        resDir,
+        appVersion: cur.version || 'unknown',
+        hasStudio: Boolean(cur.hasStudio),
+        studioVersion: cur.studioVersion || STUDIO_VERSION,
+        backupExists: Boolean(sb.exists),
+        backupMatches: Boolean(sb.exists && sb.version === cur.version),
+        repoSlug,
+      })
+    );
+    return;
+  }
+  banner();
   if (!resDir) {
     console.log(`${C.red}✖ 未找到 Antigravity 安装目录。请通过 --path 指定路径。${C.reset}\n`);
     process.exit(1);
   }
   console.log('');
-  printStatusSummary(resDir, resolveRepoSlug(__dirname, flags.repo));
+  printStatusSummary(resDir, repoSlug);
   console.log('');
 }
 
@@ -1066,13 +1081,26 @@ ${C.bold}常用参数:${C.reset}
 `);
 }
 
+function cmdGui(flags) {
+  if (os.platform() === 'win32') {
+    try {
+      if (launchDesktopGuiConsole()) {
+        return;
+      }
+    } catch {}
+  }
+  void cmdMenu(flags);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { cmd, flags } = parseArgs(process.argv.slice(2));
   if (flags.help || flags.h) {
     cmdHelp();
   } else {
     switch (cmd) {
-      case 'menu': void cmdMenu(flags); break;
+      case 'gui': cmdGui(flags); break;
+      case 'menu':
+      case 'tui': void cmdMenu(flags); break;
       case 'install': cmdInstall(flags); break;
       case 'check-update': void cmdCheckUpdate(flags); break;
       case 'fetch-update': void cmdFetchUpdate(flags); break;
